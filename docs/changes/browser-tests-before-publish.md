@@ -1,1 +1,1 @@
-The website's Firefox and WebKit demo test and first-run walkthrough test are documented as part of the required checks and of every site publish.
+The website's Firefox and WebKit demo test and first-run walkthrough test have a guide that says how to run them.
