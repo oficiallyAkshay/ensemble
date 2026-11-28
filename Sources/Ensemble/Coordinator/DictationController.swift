@@ -471,11 +471,14 @@ final class DictationController {
         Task { await self.safety.launchSweep() }
     }
 
-    func clearAndDisarm() {
+    /// `confirmedOff` runs only when Claude's microphone was confirmed off and the safety record cleared.
+    func clearAndDisarm(confirmedOff: @escaping () -> Void) {
         guard !disarming else { return }
         disarming = true
         send.afterStop = false
         ctx.gestures.reset()
+        // Ensemble's own level tap, not Claude's microphone; a start landing while disarming never restarts it.
+        meter.stop()
         EnsembleLog.write("clear and disarm requested")
         Task { @MainActor in
             // A start press still in flight could turn the microphone on after the check below reads it off.
@@ -518,6 +521,7 @@ final class DictationController {
                 self.ctx.refuse("Could not confirm the microphone is off; the safety check keeps watching")
             } else {
                 EnsembleLog.write("clear and disarm: microphone confirmed off")
+                confirmedOff()
             }
             self.ctx.changed()
         }
