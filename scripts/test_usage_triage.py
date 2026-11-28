@@ -6,6 +6,7 @@ import importlib.util
 import io
 import json
 import os
+import subprocess
 import tempfile
 import unittest
 from unittest import mock
@@ -349,6 +350,58 @@ class KeyAlert(unittest.TestCase):
         self.assertEqual(out.getvalue(), "")
 
 
+class AnalysisAlert(unittest.TestCase):
+    # The analysis writes its own error, untimestamped, into the log just before the monitor's fixed failure line.
+    MSG = "error: PostHog answered HTTP 401\n"
+    FAIL = "[2026-11-04T08:00:00Z] error: the usage analysis failed (message above)\n"
+    OK = "[2026-11-04T10:00:00Z] usage feed: last kept report 1 days ago, installs 1\n"
+
+    def test_two_failures_in_a_row_give_one_draft(self):
+        d = ut.key_alert_from_log(self.OK + self.MSG + self.FAIL + self.MSG + self.FAIL)
+        self.assertEqual(d["rule_id"], "usage_analysis_failed")
+        self.assertIn(d["marker"], d["body_markdown"])
+
+    def test_a_good_run_between_two_failures_gives_none(self):
+        self.assertIsNone(ut.key_alert_from_log(self.MSG + self.FAIL + self.OK + self.MSG + self.FAIL))
+        self.assertIsNone(ut.key_alert_from_log(self.OK + self.MSG + self.FAIL))
+
+    def test_the_monitor_files_the_second_failed_analysis_only(self):
+        root = tempfile.mkdtemp()
+        scripts, bin_dir = os.path.join(root, "scripts"), os.path.join(root, "bin")
+        os.makedirs(scripts)
+        os.makedirs(bin_dir)
+        for name in ("usage-monitor.sh", "usage-triage.py", "usage-thresholds.json"):
+            with open(os.path.join(HERE, name), encoding="utf-8") as src, \
+                    open(os.path.join(scripts, name), "w", encoding="utf-8") as dst:
+                dst.write(src.read())
+        filed = os.path.join(root, "filed.jsonl")
+        # The stand-in filing step records each set of drafts it is handed; no Linear call is made.
+        with open(os.path.join(scripts, "usage-file-tickets.py"), "w", encoding="utf-8") as f:
+            f.write("import json, sys\nwith open(%r, 'a') as f:\n    f.write(json.dumps(json.load(sys.stdin)) + '\\n')\n"
+                    % filed)
+        # The stand-in 1Password hands a project id that is not a number, so the real analysis fails with its own
+        # error before any PostHog call.
+        op = os.path.join(bin_dir, "op")
+        with open(op, "w", encoding="utf-8") as f:
+            f.write("#!/bin/sh\necho stand-in\n")
+        os.chmod(op, 0o755)
+        env = {"PATH": bin_dir + os.pathsep + os.environ.get("PATH", ""), "HOME": root,
+               "ENSEMBLE_USAGE_LOG_DIR": os.path.join(root, "logs")}
+
+        def run_monitor():
+            return subprocess.run(["bash", os.path.join(scripts, "usage-monitor.sh")], env=env,
+                                  capture_output=True, timeout=120).returncode
+
+        self.assertEqual(run_monitor(), 1)
+        self.assertFalse(os.path.exists(filed))
+        self.assertEqual(run_monitor(), 1)
+        with open(filed, encoding="utf-8") as f:
+            calls = [json.loads(line) for line in f]
+        self.assertEqual([[d["rule_id"] for d in c["ticket_drafts"]] for c in calls], [["usage_analysis_failed"]])
+        with open(os.path.join(root, "logs", "usage-monitor.log"), encoding="utf-8") as f:
+            self.assertIn("error: POSTHOG_PROJECT_ID must be a number\n", f.read())
+
+
 class FakeLinear:
     def __init__(self):
         self.issues = []
@@ -384,6 +437,31 @@ class Filing(unittest.TestCase):
         out = io.StringIO()
         self.assertEqual(uf.run(dict(report, ticket_drafts=[]), FakeLinear(), out), 0)
         self.assertEqual(out.getvalue().splitlines()[0], report["summary_line"])
+
+    def test_a_closed_match_files_a_new_ticket_and_an_open_one_does_not(self):
+        _, drafts, _ = drafts_for([ago(30)])
+        linear = StatefulLinear()
+        out = io.StringIO()
+        self.assertEqual(uf.run({"ticket_drafts": drafts}, linear, out), 0)
+        for closed in ("completed", "canceled", "duplicate"):
+            linear.issues[-1]["state"] = closed
+            self.assertEqual(uf.run({"ticket_drafts": drafts}, linear, out), 0)
+        self.assertEqual(uf.run({"ticket_drafts": drafts}, linear, out), 0)
+        self.assertEqual(out.getvalue().split("\n"), ["filed usage_feed_stale"] * 4 + ["unchanged usage_feed_stale", ""])
+        self.assertEqual(len(linear.issues), 4)
+
+
+class StatefulLinear(FakeLinear):
+    """Applies FIND's state filter, in the form Linear's GraphQL schema documents, to the tickets it holds."""
+    STATE_FILTER = 'state: {type: {nin: ["completed", "canceled", "duplicate"]}}'
+
+    def __call__(self, query, variables):
+        if query == uf.FIND:
+            closed = ("completed", "canceled", "duplicate") if self.STATE_FILTER in query else ()
+            return {"issues": {"nodes": [dict(i, comments={"nodes": []}) for i in self.issues
+                                         if variables["marker"] in i["description"]
+                                         and i.get("state", "started") not in closed]}}
+        return FakeLinear.__call__(self, query, variables)
 
 
 class TelemetryPage(unittest.TestCase):

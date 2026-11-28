@@ -5,8 +5,9 @@ ticket system; usage-triage.py never does.
 Usage:
   LINEAR_API_KEY=... scripts/usage-triage.py --json | scripts/usage-file-tickets.py
 
-Per entry in `ticket_drafts` it searches team Ensemble (key ENS) for the hidden marker `<!-- usage-triage:<rule_id> -->`:
-  - no ticket has it: creates one in project "Ensemble: Board" ("filed");
+Per entry in `ticket_drafts` it searches the open tickets of team Ensemble (key ENS) for the hidden marker
+`<!-- usage-triage:<rule_id> -->`:
+  - no open ticket has it: creates one in project "Ensemble: Board" ("filed");
   - a ticket has it: adds a comment only if `observed_value` moved by 25 percent or more from the value last recorded
     on that ticket, or `affected_versions` changed ("commented"); otherwise does nothing ("unchanged").
 The input's `summary_line`, if any, is printed first. One line per draft is printed. With no draft it prints one line and exits 0. A draft whose text looks like an
@@ -31,8 +32,11 @@ RULE_ID_RE = re.compile(r"^[a-z0-9_]+$")
 # Install ids are random UUIDs; a long run of hex digits is treated the same way.
 INSTALL_ID_RE = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[0-9a-fA-F]{20,}")
 
+# A closed ticket never counts as the existing one, so an alert that fires again after it was closed files a new one.
+# The state types are those of WorkflowState.type in Linear's GraphQL schema.
 FIND = """query Find($team: String!, $marker: String!) {
-  issues(first: 1, filter: {team: {key: {eq: $team}}, description: {contains: $marker}}) {
+  issues(first: 1, filter: {team: {key: {eq: $team}}, description: {contains: $marker},
+                            state: {type: {nin: ["completed", "canceled", "duplicate"]}}}) {
     nodes { id description comments(first: 100) { nodes { body createdAt } } }
   }
 }"""
