@@ -1,5 +1,5 @@
 // End-to-end check in headless Chrome: node docs/live/test/e2e.mjs [letter|gallerygap|prefetch|camera|denied|nodevice|mouse|phone|tablet|cpu|nowebgl|modelfail|analytics|analyticsPrivacy|analyticsDemo|all]
-// This suite is part of the required checks. It starts its own static server (serve.mjs, which sends the headers GitHub Pages sends and counts requests)
+// It starts its own static server (serve.mjs, which sends the headers GitHub Pages sends and counts requests)
 // and needs Chrome at the usual macOS path (CHROME_PATH overrides, for example /usr/bin/google-chrome on Linux) and playwright-core (npm ci in this folder).
 // Fake camera: a test pattern with no face or hand.
 // SKIPPED names a scenario (its key in `all` below) or a single check, with the reason it is not run. A skipped item prints SKIP, not FAIL.

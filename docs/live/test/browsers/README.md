@@ -12,7 +12,7 @@ Off-origin requests keep the allow-list of `LETTER_ALLOWED` in `../e2e.mjs` (the
 
 ## Where it runs
 
-These tests run in the `browser-tests` job of `ci.yml`, which `gate` requires, together with `../first-run.mjs`. The `site.yml` workflow runs the same two tests in its `test` job, and `publish` waits for it: a failing test leaves the site unpublished.
+`.github/workflows/ci.yml` and `.github/workflows/site.yml` are the record of what runs on a pull request and before a site publish; read them to see whether these tests and `../first-run.mjs` are among their jobs.
 
 ## Run it by hand
 
