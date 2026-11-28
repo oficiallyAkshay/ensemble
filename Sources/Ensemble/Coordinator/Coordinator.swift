@@ -284,7 +284,14 @@ final class Coordinator: AppCoordinating {
         tickTimer?.invalidate(); tickTimer = nil
         refreshTimer?.invalidate(); refreshTimer = nil; ctx.agent.onSessionsChanged = nil
         headphone.stop()
-        if disarm { dictation.clearAndDisarm() } else if ctx.listening != nil { dictation.end(reason: "turned off") }
+        if disarm {
+            // The 1 s check that puts the old default microphone back stops here; once Claude's microphone is
+            // confirmed off, and while Ensemble is still off, it goes back now (a failed try waits for quit or switch-on).
+            dictation.clearAndDisarm { [weak self] in
+                guard let self, !self.settings.enabled else { return }
+                self.microphone.restoreIfNeeded(switchedOff: true)
+            }
+        } else if ctx.listening != nil { dictation.end(reason: "turned off") }
         engine.stop()
         gestures.reset()
         scroll.cancel()

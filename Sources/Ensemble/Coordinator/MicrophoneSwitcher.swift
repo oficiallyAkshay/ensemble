@@ -4,8 +4,8 @@ import Foundation
 
 /// Applies `LidMicrophone`: with the lid closed the built-in microphone hears nothing but can stay the Mac's default
 /// input, so right before a dictation starts the default moves to a microphone that works, and when the lid opens
-/// (or the setting goes off) the old default comes back. Never mid-dictation: the dictation safety layer ends a
-/// dictation whose input device changed, and a change made here happens only while Claude's microphone is off and
+/// (or the setting or Ensemble goes off) the old default comes back. Never mid-dictation: the dictation safety layer
+/// ends a dictation whose input device changed, and a change made here happens only while Claude's microphone is off and
 /// before the dictation's safety record is written. CoreAudio is read polled and off the main thread, as elsewhere.
 @MainActor
 final class MicrophoneSwitcher {
@@ -71,15 +71,16 @@ final class MicrophoneSwitcher {
     }
 
     /// From the 1 s check: puts the old default back once the lid is open (or the setting is off), and forgets the
-    /// change when he picked another input meanwhile. Waits for an idle moment.
-    func restoreIfNeeded() {
+    /// change when he picked another input meanwhile. Waits for an idle moment. `switchedOff`: Ensemble was switched
+    /// off and Claude's microphone confirmed off, so the default goes back even with the lid closed.
+    func restoreIfNeeded(switchedOff: Bool = false) {
         guard let pending = change, !restoring else { return }
         restoring = true
         Task { @MainActor in
             defer { self.restoring = false }
             guard let snap = await Task.detached(operation: { Self.snapshot() }).value, self.change == pending else { return }
             switch LidMicrophone.restore(pending, currentUID: snap.defaultUID, deviceUIDs: snap.devices.map(\.uid),
-                                         lidClosed: snap.lidClosed, enabled: self.settings.useAnotherMicrophoneWhenLidClosed,
+                                         lidClosed: snap.lidClosed, enabled: self.settings.useAnotherMicrophoneWhenLidClosed && !switchedOff,
                                          idle: self.isIdle()) {
             case .keep:
                 break
