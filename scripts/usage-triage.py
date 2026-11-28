@@ -12,7 +12,8 @@ Nothing that identifies an install ever goes into a ticket draft. See docs/telem
 
 It also reads a 60-day look-back (the rules and the report still use --days) to tell a stale or broken feed from a thin one:
 the report holds `feed` and `summary_line`, and up to one feed alert (usage_feed_stale or usage_kept_zero) is drafted
-without any minimum of installs. --key-alert-from-log LOGFILE drafts usage_key_unreadable from the monitor's log.
+without any minimum of installs. --key-alert-from-log LOGFILE drafts usage_key_unreadable or
+usage_analysis_failed from the monitor's log.
 
 Contract with the caller. Tickets live in Linear. With --json the output holds, next to the report, `ticket_drafts`: one
 ready-to-file draft per FIRING rule or alert, each {rule_id, marker, title, body_markdown, observed_value, affected_versions}.
@@ -605,20 +606,32 @@ def feed_alert_drafts(feed, distinct_ids):
         "do this. Read the discard reasons in the latest report.", distinct_ids)]
 
 
-KEY_ERROR_RE = re.compile(r"^\[[^\]]*\] error: could not read (the (?:PostHog read key|PostHog project id|Linear key)) "
+# The monitor's own lines carry this timestamp; the error text a script writes into the log does not.
+MONITOR_LINE_RE = re.compile(r"^\[\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ\] (.*)$")
+KEY_ERROR_RE = re.compile(r"^error: could not read (the (?:PostHog read key|PostHog project id|Linear key)) "
                           "from 1Password$")
+ANALYSIS_ERROR = "error: the usage analysis failed (message above)"
 
 
 def key_alert_from_log(text):
-    """The draft when the log ends with the same key-read error twice in a row, else None. Any other line between
-    them (a result of a good run) breaks the run. No network and no key."""
-    last = [KEY_ERROR_RE.match(line) for line in [l for l in text.splitlines() if l.strip()][-2:]]
-    if len(last) < 2 or not all(last) or last[0].group(1) != last[1].group(1):
+    """The draft when the monitor's last two lines are the same key-read or analysis failure, else None. Any other
+    monitor line between them (a result of a good run) breaks the run. No network and no key."""
+    last = [m.group(1) for m in map(MONITOR_LINE_RE.match, text.splitlines()) if m][-2:]
+    if len(last) < 2 or last[0] != last[1]:
+        return None
+    if last[1] == ANALYSIS_ERROR:
+        return alert_draft(
+            "usage_analysis_failed", "the usage analysis failed twice in a row",
+            "The usage monitor could not read or analyse the usage numbers from PostHog on its last two runs.", 2,
+            "Check that PostHog accepts the read key and the project id. The monitor log holds the error text above "
+            "each failure line.", ())
+    key = KEY_ERROR_RE.match(last[1])
+    if not key:
         return None
     return alert_draft(
-        "usage_key_unreadable", "%s could not be read twice in a row" % last[1].group(1),
+        "usage_key_unreadable", "%s could not be read twice in a row" % key.group(1),
         "The usage monitor could not read %s from 1Password on its last two runs, so it could not look at the usage "
-        "numbers." % last[1].group(1), 2, "Check that 1Password is unlocked for the monitor and that the item still "
+        "numbers." % key.group(1), 2, "Check that 1Password is unlocked for the monitor and that the item still "
         "exists. The monitor log holds the error lines.", ())
 
 
@@ -630,7 +643,8 @@ def main(argv=None):
     ap.add_argument("--json", action="store_true", help="machine-readable output, with a ticket draft per firing rule")
     ap.add_argument("--thresholds", default=DEFAULT_THRESHOLDS, help="rules file")
     ap.add_argument("--key-alert-from-log", metavar="LOGFILE",
-                    help="no network and no key: print a ticket draft if the log ends with the same key-read error twice")
+                    help="no network and no key: print a ticket draft if the log ends with the same key-read or "
+                    "analysis failure twice")
     args = ap.parse_args(argv)
     try:
         if args.key_alert_from_log:
