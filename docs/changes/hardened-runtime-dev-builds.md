@@ -1,0 +1,1 @@
+Development builds now run under the macOS hardened runtime as a trial, and the build fails if they lose it; releases are signed exactly as before, and the release script refuses to run with the development-build switch set.

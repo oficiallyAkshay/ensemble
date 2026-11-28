@@ -133,6 +133,18 @@ if [ "$MODE" = "distribution" ]; then
 else
   SIGN_FLAGS=(--timestamp=none)
 fi
+# Trial: a development build (ENSEMBLE_DEV_BUILD, the one switch; never the identity, which releases share) signs the
+# app itself, not Sparkle's code, with the hardened runtime, so another program cannot load its code into Ensemble
+# and borrow its grants. With no Team ID, library validation would refuse Sparkle, so the app's entitlements are the
+# file's keys plus disable-library-validation. Releases stay as above until that decision is made separately.
+APP_SIGN_ARGS=(--entitlements "$ENTITLEMENTS")
+TRIAL=0
+if [ -n "${ENSEMBLE_DEV_BUILD:-}" ] && [ "$MODE" != "distribution" ]; then
+  TRIAL=1
+  cp "$ENTITLEMENTS" build/dev-trial.entitlements
+  /usr/libexec/PlistBuddy -c "Add :com.apple.security.cs.disable-library-validation bool true" build/dev-trial.entitlements
+  APP_SIGN_ARGS=(--options runtime --entitlements build/dev-trial.entitlements)
+fi
 COUNT="$(printf '%s' "$HASHES" | grep -c . || true)"
 if [ "$COUNT" -eq 0 ]; then
   echo "error: no code-signing identity named \"$IDENTITY_NAME\" in the keychain." | tee -a "$LOG" >&2
@@ -153,9 +165,34 @@ sign() { codesign --force --sign "$IDENTITY" "${SIGN_FLAGS[@]}" "$@" 2>&1 | tee 
 sign "$SPARKLE/Autoupdate"
 sign "$SPARKLE/Updater.app"
 sign "$APP/Contents/Frameworks/Sparkle.framework"
-sign --entitlements "$ENTITLEMENTS" "$APP"
+sign "${APP_SIGN_ARGS[@]}" "$APP"
 
 codesign --verify --deep --strict "$APP" 2>&1 | tee -a "$LOG"
+
+# Signature check: the trial's runtime flag and exception are on exactly when the switch asked for them, so a release
+# cannot carry the trial and a development build cannot silently lose it. The distribution mode is not checked.
+SIG_INFO="$(codesign -dv "$APP" 2>&1 || true)"
+grep -E '^CodeDirectory ' <<<"$SIG_INFO" | tee -a "$LOG"
+RUNTIME=0
+grep -qE '^CodeDirectory .*flags=0x[0-9a-f]+\(([a-z-]+,)*runtime[,)]' <<<"$SIG_INFO" && RUNTIME=1
+if [ "$TRIAL" = "1" ]; then
+  if [ "$RUNTIME" != "1" ]; then
+    echo "error: signature check: ENSEMBLE_DEV_BUILD is set but $APP is not signed with the hardened runtime" | tee -a "$LOG" >&2
+    exit 1
+  fi
+  SIG_ENTITLEMENTS="$(codesign -d --entitlements - --xml "$APP" 2>/dev/null || true)"
+  if ! grep -qF "<key>com.apple.security.cs.disable-library-validation</key>" <<<"$SIG_ENTITLEMENTS"; then
+    echo "error: signature check: ENSEMBLE_DEV_BUILD is set but $APP lacks com.apple.security.cs.disable-library-validation, so it could not load Sparkle" | tee -a "$LOG" >&2
+    exit 1
+  fi
+  echo "[$(date -u +%FT%TZ)] signature check passed: development build, hardened runtime on, library-validation exception present" | tee -a "$LOG"
+elif [ "$MODE" != "distribution" ]; then
+  if [ "$RUNTIME" != "0" ]; then
+    echo "error: signature check: ENSEMBLE_DEV_BUILD is not set but $APP is signed with the hardened runtime" | tee -a "$LOG" >&2
+    exit 1
+  fi
+  echo "[$(date -u +%FT%TZ)] signature check passed: hardened runtime off, as before" | tee -a "$LOG"
+fi
 
 if [ "$MODE" = "adhoc" ]; then
   echo "[$(date -u +%FT%TZ)] ad-hoc signed for CI checks only" | tee -a "$LOG"
