@@ -63,7 +63,8 @@ git fetch --quiet --tags origin +refs/heads/main:refs/remotes/origin/main +refs/
 git rev-parse -q --verify "refs/tags/$TAG" >/dev/null && { log "error: $TAG already exists; versions are never reused"; exit 1; }
 
 REPO="$(gh repo view --json nameWithOwner --jq .nameWithOwner)"
-PREV="$(git describe --tags --abbrev=0 2>/dev/null || true)"
+# App tags only: a library tag (core-v*) in between would start the notes and the delta from the wrong release.
+PREV="$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || true)"
 log "shipping $TAG from $(git rev-parse --short HEAD) of $REPO (previous: ${PREV:-none})"
 
 # Every release carries its "What's new" summary; refused before anything is built or tagged without a valid one.
@@ -130,7 +131,10 @@ fi
 if [ "${ENSEMBLE_SHIP_DRY_RUN:-}" = "1" ]; then
   log "dry run: $DMG is signed and the appcast item is signed; nothing was tagged or published"; exit 0
 fi
-PAGES_SHA="$(gh api "repos/$REPO/contents/appcast.xml?ref=gh-pages" --jq .sha 2>/dev/null || true)"
+# The sha of the gh-pages copy the new appcast was built from. It is never replaced by a newer one: that would
+# overwrite a change made to the published appcast in the meantime, such as a critical mark.
+PAGES_SHA="$(git rev-parse -q --verify origin/gh-pages:appcast.xml || true)"
+NEW_SHA="$(git hash-object build/appcast/appcast.xml)"
 
 # The tag and the appcast go through GitHub's API, not git push: the production Mac's job service lets a job push
 # only its own branch, and a release touches neither main nor any branch's history except gh-pages' appcast file.
@@ -146,6 +150,16 @@ done
 gh release create "$TAG" "${ASSETS[@]}" --target "$(git rev-parse HEAD)" \
   --title "Ensemble $VERSION" --notes-file "$NOTES" | tee -a "$LOG"
 
-gh api -X PUT "repos/$REPO/contents/appcast.xml" -f branch=gh-pages -f message="Appcast: Ensemble $VERSION" \
-  -f content="$(base64 < build/appcast/appcast.xml | tr -d '\n')" ${PAGES_SHA:+-f sha="$PAGES_SHA"} --jq .commit.sha | tee -a "$LOG"
+# The release is public by now, so only this push is tried again. A push can land while its reply is lost: a
+# published appcast that already holds the new file counts as done.
+for TRY in 1 2 3; do
+  if gh api -X PUT "repos/$REPO/contents/appcast.xml" -f branch=gh-pages -f message="Appcast: Ensemble $VERSION" \
+    -f content="$(base64 < build/appcast/appcast.xml | tr -d '\n')" ${PAGES_SHA:+-f sha="$PAGES_SHA"} --jq .commit.sha 2>&1 | tee -a "$LOG"; then
+    break
+  fi
+  [ "$(gh api "repos/$REPO/contents/appcast.xml?ref=gh-pages" --jq .sha 2>/dev/null || true)" != "$NEW_SHA" ] || { log "the published appcast already holds $TAG"; break; }
+  [ "$TRY" -lt 3 ] || { log "error: the appcast push failed 3 times; $TAG is released but installed copies do not see it (docs/RELEASING.md)"; exit 1; }
+  log "the appcast push failed (attempt $TRY of 3); trying again in 10 seconds"
+  sleep 10
+done
 log "done: $TAG released; installed copies see it within their next update check"
