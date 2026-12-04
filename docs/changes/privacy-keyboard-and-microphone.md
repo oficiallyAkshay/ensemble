@@ -1,0 +1,1 @@
+The privacy page now lists every way the app uses the keyboard (the Return watch during a dictation and the key hold during a resize) and the optional microphone loudness behind the sound bars, matching the safety page.
