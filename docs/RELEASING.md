@@ -153,7 +153,7 @@ The secrets of the `release` environment and `TRAFFIC_TOKEN` are the only ones a
 
 ## The website
 
-GitHub Pages serves the `gh-pages` branch: `appcast.xml` (written by `scripts/ship-release.sh`) and the website. `site.yml` copies `docs/index.html`, `docs/logo.png`, `docs/live/` and `docs/assets/` there whenever they change on main, so the site is edited in `docs/` like any other file. It lives at https://oficiallyakshay.github.io/ensemble/.
+GitHub Pages serves the `gh-pages` branch: `appcast.xml` (written by `scripts/ship-release.sh`) and the website. `site.yml` copies `docs/index.html`, `docs/analytics.js`, `docs/logo.png`, `docs/live/`, `docs/assets/` and the 3D and face tracker files from `Sources/Ensemble/Resources/web/` there whenever any of them change on main, so the site is edited in `docs/` like any other file. It lives at https://oficiallyakshay.github.io/ensemble/.
 
 ## How updates reach users
 

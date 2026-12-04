@@ -9,7 +9,7 @@ const WEB = fileURLToPath(new URL('../../../Sources/Ensemble/Resources/web/', im
 
 const LIBS = ['three.min.js', 'GLTFLoader.js', 'CCDIKSolver.js'];
 const MAP = new Map([
-  ...[...LIBS, 'hand.glb', 'scene3d.js'].map((f) => [`/assets/3d/${f}`, `tour/${f}`]),
+  ...[...LIBS, 'hand.glb', 'scene3d.js', 'capture-default.js'].map((f) => [`/assets/3d/${f}`, `tour/${f}`]),
   ['/live/vendor/vision_bundle.js', 'vision_bundle.mjs'],
   ['/live/vendor/wasm/vision_wasm_internal.js', 'wasm/vision_wasm_internal.js'],
   ['/live/vendor/wasm/vision_wasm_internal.wasm.gz', 'wasm/vision_wasm_internal.wasm'],

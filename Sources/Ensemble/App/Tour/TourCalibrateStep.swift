@@ -6,7 +6,6 @@ import SwiftUI
 struct TourCalibrateStep: View {
     @ObservedObject var model: TourModel
     @ObservedObject var state: AppState
-    @ObservedObject var settings: SettingsStore
     @StateObject private var scene = TourSceneController(scene: .calibrate)
 
     private static let blurb = "A dot visits five spots on each screen while you follow it with your head, so Ensemble knows which session you are looking at."
@@ -36,7 +35,7 @@ struct TourCalibrateStep: View {
     @ViewBuilder private var statusLine: some View {
         if state.calibrating {
             Label("Calibrating on your screen…", systemImage: "scope").foregroundStyle(Color.ensembleBlueInk)
-        } else if let date = settings.calibratedAt {
+        } else if let date = state.screenChoices.lastCalibrated {
             Label("Last calibrated \(date.formatted(date: .abbreviated, time: .shortened))", systemImage: "checkmark.circle.fill")
                 .foregroundStyle(.secondary)
         }

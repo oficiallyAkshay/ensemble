@@ -55,7 +55,7 @@ jobs:
             cp "$W/tour/$f" "pages/assets/3d/$f"
             cp "$W/tour/$f" "pages/live/capture3d/vendor/$f"
           done
-          cp "$W/tour/hand.glb" "$W/tour/scene3d.js" pages/assets/3d/
+          cp "$W/tour/hand.glb" "$W/tour/scene3d.js" "$W/tour/capture-default.js" pages/assets/3d/
           cp "$W/vision_bundle.mjs" pages/live/vendor/vision_bundle.js
           cp "$W/wasm/vision_wasm_internal.js" pages/live/vendor/wasm/
           gzip -9 -c "$W/wasm/vision_wasm_internal.wasm" > pages/live/vendor/wasm/vision_wasm_internal.wasm.gz

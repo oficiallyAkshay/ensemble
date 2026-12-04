@@ -24,7 +24,7 @@ struct TourView: View {
     @ViewBuilder private var content: some View {
         switch model.step {
         case .welcome: TourWelcomeStep()
-        case .calibrate: TourCalibrateStep(model: model, state: state, settings: settings)
+        case .calibrate: TourCalibrateStep(model: model, state: state)
         case .gestures: TourGesturesStep(model: model, headphones: settings.headphonePresses)
         case .noseDot: TourNoseDotStep(settings: settings)
         case .permissions: TourPermissionsStep(model: model)

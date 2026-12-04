@@ -336,7 +336,7 @@ private struct CalibrationSettings: View {
             }
             Section {
                 LabeledContent("Last calibrated") {
-                    if let date = settings.calibratedAt {
+                    if let date = state.screenChoices.lastCalibrated {
                         Text(date.formatted(date: .abbreviated, time: .shortened))
                     } else {
                         Text("Never").foregroundStyle(.secondary)

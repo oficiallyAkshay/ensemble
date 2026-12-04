@@ -52,6 +52,11 @@ struct ScreenChoice: Identifiable, Equatable {
     let calibratedAt: [String: Date]
 }
 
+extension [ScreenChoice] {
+    /// The newest calibration of any connected screen by the camera in use, or nil when it has none.
+    var lastCalibrated: Date? { flatMap(\.calibratedAt.values).max() }
+}
+
 /// Read by the UI, written by the coordinator. Screen-space values are global, top-left origin.
 @MainActor
 final class AppState: ObservableObject {
