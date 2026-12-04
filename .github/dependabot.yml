@@ -30,3 +30,11 @@ updates:
       interval: "weekly"
     cooldown:
       default-days: 7
+
+  # The Firefox and WebKit tests keep their own Playwright, so their folder needs its own entry.
+  - package-ecosystem: "npm"
+    directory: "/docs/live/test/browsers"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
