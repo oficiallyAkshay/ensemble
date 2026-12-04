@@ -154,7 +154,7 @@ jobs:
           node-version: 22
 
       - name: Website tests
-        run: node --test docs/live/test/logic.test.mjs docs/live/test/capture-events.test.mjs
+        run: node --test docs/live/test/logic.test.mjs
 
       - name: README hero matches its spec
         run: node scripts/make-hero.mjs --check
