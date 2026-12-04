@@ -219,6 +219,11 @@ import Testing
         #expect(DraftSettle.cap == 1.2)
     }
 
+    // The safety page promises 0.3 seconds; plain numbers here so changing the constant fails a test.
+    @Test func theQuietTimeIsPointThreeSecondsAsTheSafetyPageSays() {
+        #expect(DraftSettle.quiet == 0.3)
+    }
+
     @Test func anEmptyDraftIsReadyAtExactlyTheCap() {
         var s = DraftSettle(start: 0, first: "")
         let before = s.observe("", at: 1.19)
