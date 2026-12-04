@@ -55,15 +55,15 @@ ENSEMBLE_SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" \
 
 A DMG made with the local identity opens on this Mac only. Gatekeeper rejects it elsewhere.
 
-## Ship from this Mac (current route)
+## Ship from this Mac
 
-Until a Developer ID exists, releases are built on the owner's Mac right after a merge to `main`, from a clean checkout of `main`:
+The normal route is the `auto-release` workflow (see "Release on every merge"). This is the manual fallback when the workflow's run failed, run on the Mac that holds the signing identity and the update key, from a clean checkout of `main`:
 
 ```
 scripts/ship-release.sh 0.2.0
 ```
 
-It builds and signs the DMG with the local identity, adds it to the appcast with the update key in this Mac's login keychain (a refusal here stops the run before anything is public), then tags `main`, publishes the GitHub Release, and pushes `appcast.xml` to `gh-pages`, which GitHub Pages serves at the feed address in `UpdateController.swift`. Installed copies then see the version on their next check, or at once with Check for Updates. The release page and the appcast item carry the same notes, the titles of the pull requests merged into `main` since the previous tag, whether by merge commit or by squash, so the update window shows what changed. The update key and feed are set; the private key is also kept outside the keychain by the owner. Copies signed with the local identity update only on this Mac. On a Mac whose login keychain does not hold the update key, the run stops at the appcast step and nothing is published. The owner restores the key from the password-manager copy of the file `generate_keys -x` wrote, in their own terminal and never from an agent session: `.build/artifacts/sparkle/Sparkle/bin/generate_keys -f <key file>`; then the run is repeated.
+It builds and signs the DMG with the local identity, adds it to the appcast with the update key in this Mac's login keychain (a refusal here stops the run before anything is public), then tags `main`, publishes the GitHub Release, and pushes `appcast.xml` to `gh-pages`, which GitHub Pages serves at the feed address in `UpdateController.swift`. Installed copies then see the version on their next check, or at once with Check for Updates. The release page and the appcast item carry the same notes, from the note files under `docs/changes/` (`scripts/release-notes.sh`), so the update window shows what changed. The update key and feed are set; the private key is also kept outside the keychain by the owner. Copies signed with the local identity update only on this Mac. On a Mac whose login keychain does not hold the update key, the run stops at the appcast step and nothing is published. The owner restores the key from the password-manager copy of the file `generate_keys -x` wrote, in their own terminal and never from an agent session: `.build/artifacts/sparkle/Sparkle/bin/generate_keys -f <key file>`; then the run is repeated.
 
 ## Release on every merge
 

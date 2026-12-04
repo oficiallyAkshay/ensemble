@@ -24,7 +24,7 @@ scripts/bundle.sh           # build/Ensemble.app, signed; needs a signing identi
 ## Working rules
 
 - Branch before editing; open a pull request; `gate` (which waits for `ci`, `hygiene`, coverage and the other checks) must pass. No force-push to `main`, no `git add -A`, no amended commits, no skipped hooks.
-- A merged pull request is not a release. Installed copies update only from the appcast that `scripts/ship-release.sh` publishes from the owner's Mac (`docs/RELEASING.md`), so when a merged fix is meant to reach the owner's own copy, say in the same message that a release is the next step.
+- A merged pull request is not a release. Installed copies update only from the appcast, which the `auto-release.yml` workflow publishes after a merge that changes app logic (next bullet). A merge that touches only docs, tests, scripts or CI waits for the next release, so when such a merged fix is meant to reach the owner's own copy, say in the same message that a release is the next step.
 - After a pull request that changes app logic merges to `main`, the release is cut (`docs/RELEASING.md`, "Release on every merge"): by the `auto-release` workflow, the only automatic release path, or by hand with `scripts/ship-release.sh` when its run failed. A workflow switched off is a halt: no release goes out by any route until it is switched on again ("Taking it back"). Never reuse or lower a version, never move a tag, never release from anything but a clean, green `main`.
 - Commit messages state the outcome. No emojis in commits, code, comments or docs.
 - A pull request never edits `docs/CHANGELOG.md`; it adds its release note as a new file in `docs/changes/` (`docs/changes/README.md`).
