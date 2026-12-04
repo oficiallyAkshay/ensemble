@@ -107,4 +107,4 @@ jobs:
           EnsembleCore ${VERSION}: the logic library only. There is no Ensemble app for Linux or Windows; the macOS app is released separately on every merge.
           Tested with swift test on macOS, Linux and Windows (logs attached). Tests that need Apple-only frameworks (Vision, CryptoKit) do not run on Linux or Windows.
           NOTES
-          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "EnsembleCore ${VERSION} (library)" --notes-file notes.md "ensemble-core-${VERSION}.zip" logs/*/*.log
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "EnsembleCore ${VERSION} (library)" --latest=false --notes-file notes.md "ensemble-core-${VERSION}.zip" logs/*/*.log
