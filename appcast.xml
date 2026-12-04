@@ -3,6 +3,31 @@
     <channel>
         <title>Ensemble</title>
         <item>
+            <title>0.2.58</title>
+            <pubDate>Fri, 04 Dec 2026 09:06:48 +0000</pubDate>
+            <sparkle:phasedRolloutInterval>86400</sparkle:phasedRolloutInterval>
+            <sparkle:version>625</sparkle:version>
+            <sparkle:shortVersionString>0.2.58</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.2</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description sparkle:format="markdown"><![CDATA[Changes since v0.2.57:
+
+- Settings and the tour show the last calibration of the camera in use, and the guides match what the workflows and rules do.
+- Home page 3D cards show their still picture before the scene loads (#303)
+- An old manual Linux and Windows test workflow, whose note said the core did not run there, is removed; the library release dry run is the one Linux and Windows check, and the app itself does not change.
+- The agent instructions and the release guide now name the release workflow as the normal release route, and a release from the Mac only as the fallback when the workflow's run failed.
+]]></description>
+            <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.58/Ensemble-0.2.58.dmg" length="6447802" type="application/octet-stream" sparkle:edSignature="j4O2ArQGOr23ZkcMbHaZHBD4C5HlmYhGmwuq5RhgmUG63zSsMbCjHeLxuPDV8Oxp28CAX4k2J84S/KQVlPy/DQ=="/>
+            <sparkle:deltas>
+                <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.58/Ensemble625-621.delta" sparkle:deltaFrom="621" length="146886" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="468432" sparkle:deltaFromSparkleLocales="Base" sparkle:edSignature="Pz0KtObDUsLE6E4WPxTSNbFqWzteniz7c2Kl7z9XPJeGSsEYANAAOmoOUpn9r+9mMj0Hgc8gQf8j+N5wuqYmDw=="/>
+            </sparkle:deltas>
+            <whatsNew>sparkles | Settings and the tour show the | Settings and the tour show the calibration date of the camera in use; the hand motion file exists once; guides match the
+wand.and.stars | Home page 3D cards show their | Home page 3D cards show their still picture before the scene loads
+hand.raised | Remove the old manual Linux and | Remove the old manual Linux and Windows test workflow
+gearshape | Release docs name the release workflow | Release docs name the release workflow as the normal route and the Mac as the fallback
+</whatsNew>
+        </item>
+        <item>
             <title>0.2.57</title>
             <pubDate>Fri, 04 Dec 2026 05:19:04 +0000</pubDate>
             <sparkle:phasedRolloutInterval>86400</sparkle:phasedRolloutInterval>
@@ -10,16 +35,7 @@
             <sparkle:shortVersionString>0.2.57</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.2</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Changes since v0.2.56:
-
-- The Settings switch that let pinch-and-drag scroll the window of another app is gone: with another app in front, no gesture acts on it, and face and hand tracking slow down there again.
-- Remove the unlinked hand-recording page from the website (#298)
-- The website test guides no longer say which checks run their tests; they point to the workflow files that decide it.
-- Update (#296)
-- Release notes now start from the previous app release, never a library release, and the update feed upload is tried up to three times before a release run fails; the app itself does not change.
-- The usage monitor now raises an alert when its read of the usage numbers fails twice in a row, and an alert whose earlier ticket is closed opens a new ticket.
-]]></description>
-            <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.57/Ensemble-0.2.57.dmg" length="6447102" type="application/octet-stream" sparkle:edSignature="OLYDqxFB6XGmOLZQMzkqUX4UMGWhD1+J6/B37lJCRjRGL2TRyjzpGE7+Dvyu0nMKMwZ3LApuU+YI0RKCiyaIDQ=="/>
+            <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.58/Ensemble-0.2.57.dmg" length="6447102" type="application/octet-stream" sparkle:edSignature="OLYDqxFB6XGmOLZQMzkqUX4UMGWhD1+J6/B37lJCRjRGL2TRyjzpGE7+Dvyu0nMKMwZ3LApuU+YI0RKCiyaIDQ=="/>
             <sparkle:deltas>
                 <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.57/Ensemble621-615.delta" sparkle:deltaFrom="615" length="162150" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="468432" sparkle:deltaFromSparkleLocales="Base" sparkle:edSignature="19hTuq6eQwyrIfrR82VTxb45/nNCf0PO/1ZHO3CnptHgyOLOlAZSvxlcYDFUSkjatheVh4aQX0BT1ax5GxGpAg=="/>
             </sparkle:deltas>
@@ -45,24 +61,6 @@ bolt | Release notes start from the previous | Release notes start from the prev
             <whatsNew>sparkles | Switching Ensemble off stops its sound | Switching Ensemble off stops its sound meter and puts the old default microphone back
 wand.and.stars | Safety docs no longer promise that | Safety docs no longer promise that a second face pauses gestures
 hand.raised | The release guide stops automatic releases | The release guide stops automatic releases by switching the release workflow off
-</whatsNew>
-        </item>
-        <item>
-            <title>0.2.55</title>
-            <pubDate>Sat, 28 Nov 2026 13:46:20 +0000</pubDate>
-            <sparkle:phasedRolloutInterval>86400</sparkle:phasedRolloutInterval>
-            <sparkle:version>612</sparkle:version>
-            <sparkle:shortVersionString>0.2.55</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.2</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.56/Ensemble-0.2.55.dmg" length="6449798" type="application/octet-stream" sparkle:edSignature="p/ZQtU9PjU7fzvmSZXfMHus0Og47NbBt4peYcp5WHPRxFmuDCmXxRwX9euxq+LDVEeMDpg1YHGUuRjge10n2AA=="/>
-            <sparkle:deltas>
-                <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.55/Ensemble612-608.delta" sparkle:deltaFrom="608" length="85514" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="468432" sparkle:deltaFromSparkleLocales="Base" sparkle:edSignature="3c/6qZpumNdf/acVGLUuW3u4fKbYcR1JYJ9qcg/Z2ZMKlQ7wlWY/oEd/gNK5SRzytJjxiNpGFwy0qslxIfJOAg=="/>
-            </sparkle:deltas>
-            <whatsNew>sparkles | Ensemble opens again after Restart Ensemble | Ensemble opens again after Restart Ensemble or an update
-wand.and.stars | Bump playwright-core from 1.64.1 to 1.65.1 | Bump playwright-core from 1.64.1 to 1.65.1 in /docs/live/test
-hand.raised | Bump actions/dependency-review-action from 5.0.0 to 5.0.1 | Bump actions/dependency-review-action from 5.0.0 to 5.0.1 in the actions group
-gearshape | CI fails a file that holds | CI fails a file that holds the owner's private notes
 </whatsNew>
         </item>
     </channel>
