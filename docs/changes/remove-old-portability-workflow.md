@@ -1,0 +1,1 @@
+An old manual Linux and Windows test workflow, whose note said the core did not run there, is removed; the library release dry run is the one Linux and Windows check, and the app itself does not change.
