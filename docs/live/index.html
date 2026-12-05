@@ -122,6 +122,7 @@ if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (matchMedia('(point
   <div class="ls-spot" id="spot" aria-hidden="true" hidden></div>
   <div class="ls-tip" id="tip" role="status" aria-live="polite" hidden><span class="tip-text" id="tip-text"></span></div>
   <aside class="ls-guide" id="guide" aria-label="How to try it">
+    <p class="guide-fail" id="guide-fail" role="alert">The demo did not start. Reload the page to try again, or <a href="https://github.com/oficiallyAkshay/ensemble/releases/latest/download/Ensemble.dmg">download Ensemble for Mac</a>.</p>
     <div class="guide-hand" id="hand-box">
       <div class="guide-hand-3d" id="hand" style="position:absolute" role="img" aria-label="A 3D hand shows the gesture for the current step."></div>
       <div class="guide-art" id="art" aria-hidden="true"></div>
@@ -202,7 +203,7 @@ if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (matchMedia('(point
   <div class="ls-sink" id="sink" aria-hidden="true"></div>
 </div>
 <script type="module" src="../analytics.js"></script>
-<script>if (!document.documentElement.hasAttribute('data-desktop-only')) import('./live.js');</script>
+<script>if (!document.documentElement.hasAttribute('data-desktop-only')) import('./live.js').catch(() => { document.documentElement.dataset.failed = ''; });</script>
 <noscript><p style="padding:24px;font-family:system-ui;color:var(--e-ink)">This demo needs JavaScript. <a href="../index.html" >Back to the letter</a></p></noscript>
 </body>
 </html>
