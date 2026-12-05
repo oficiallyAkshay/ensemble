@@ -299,6 +299,23 @@ async function nowebgl() {
   } finally { p.close(); await c.close(); }
 }
 
+// A blocked or failed live.js leaves one plain message with the download link, and hides the empty step list and hand box.
+async function scriptfail() {
+  say('scenario scriptfail: live.js does not load');
+  const c = await launch({ flags: [] });
+  const p = await Page.open(c);
+  try {
+    await p.send('Fetch.enable', { patterns: [{ urlPattern: '*/live/live.js' }] });
+    p.on('Fetch.requestPaused', (e) => p.send('Fetch.failRequest', { requestId: e.requestId, errorReason: 'Failed' }));
+    await p.send('Page.navigate', { url: URL_ });
+    await p.waitFor("document.readyState === 'complete'", 15000);
+    await p.waitFor("document.documentElement.hasAttribute('data-failed')", 5000, 'failed mark');
+    const shown = (id) => p.eval(`document.getElementById('${id}').offsetParent !== null`);
+    check('the failure message shows, with the download link', (await shown('guide-fail')) && await p.eval(`document.querySelector('#guide-fail a').href === ${JSON.stringify(DMG)}`));
+    check('the empty hand box and step list are hidden', !(await shown('hand-box')) && !(await shown('steps')) && !(await shown('meter-text')));
+  } finally { p.close(); await c.close(); }
+}
+
 async function modelfail() {
   say('scenario modelfail: the model download fails');
   const c = await launch({flags: FAKE });
@@ -1090,7 +1107,7 @@ async function scrollable() {
 }
 
 const which = process.argv[2] || 'all';
-const all = { analytics, analyticsPrivacy, analyticsDemo, scrollable, smooth, centre, pinchDebug, letter, letter3d, letterReduced, stars: lettersStars, letterDenied, letterNoDevice, prefetch, saveData, letterPhone, gallerygap, downloadnote: downloadNote, camera, denied, nodevice, mouse, phone, tablet, cpu, nowebgl, modelfail };
+const all = { analytics, analyticsPrivacy, analyticsDemo, scrollable, smooth, centre, pinchDebug, letter, letter3d, letterReduced, stars: lettersStars, letterDenied, letterNoDevice, prefetch, saveData, letterPhone, gallerygap, downloadnote: downloadNote, camera, denied, nodevice, mouse, phone, tablet, cpu, nowebgl, scriptfail, modelfail };
 for (const [name, fn] of Object.entries(all)) {
   if (which !== 'all' && which !== name) continue;
   if (SKIPPED[name]) { say(`SKIP ${name} scenario :: ${SKIPPED[name]}`); continue; }
