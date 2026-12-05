@@ -12,7 +12,7 @@ import Testing
     static let usbMic = device("usb", "Yeti Stereo Microphone", "usb ")
     static let headset = device("bt", "AirPods Pro", "blue")
     static let leHeadset = device("ble", "LE Headset", "blea")
-    static let iPhone = device("phone", "Akshay's iPhone Microphone", "ccwl")
+    static let iPhone = device("phone", "iPhone Microphone", "ccwl")
     static let usbPhone = device("phone2", "iPad Microphone", "usb ")
     static let aggregate = device("agg", "Aggregate Device", "grup")
     static let loopback = device("virt", "BlackHole 2ch", "virt")
