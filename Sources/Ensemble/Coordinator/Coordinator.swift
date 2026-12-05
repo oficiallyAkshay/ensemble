@@ -261,11 +261,9 @@ final class Coordinator: AppCoordinating {
             engine.stop()
             ctx.latestHead = nil
             focus.forgetTargetAndCandidate()
-            focus.clearDeferred()
             dot.clear()
             dot.place(target: nil)
-            gestures.reset()
-            scroll.cancel()
+            standDown()
             ctx.overlay.setGesture(nil)
             pushOverlay()
         } else if health.running, settings.enabled, !engine.isRunning {
@@ -306,9 +304,8 @@ final class Coordinator: AppCoordinating {
             }
         } else if ctx.listening != nil { dictation.end(reason: "turned off") }
         engine.stop()
-        gestures.reset()
-        scroll.cancel()
-        focus.clearDeferred(); send.afterStop = false; send.forget(); send.dropEarly()
+        standDown()
+        send.forget(); send.dropEarly()
         ctx.claudeDictations.forgetAll()
         focus.forgetTarget()
         returnKeys.reset(); keyTap.setActive(false)
@@ -403,9 +400,7 @@ final class Coordinator: AppCoordinating {
         }
         // Calibration owns the hands and the head: end any dictation first, because
         // gesture events are ignored while it runs and a held talk pose would never be seen released.
-        send.afterStop = false
-        gestures.reset()
-        scroll.cancel()
+        standDown()
         if ctx.listening != nil { dictation.endWhenIdle(reason: "calibrating") }
         wake()
     }
@@ -414,9 +409,7 @@ final class Coordinator: AppCoordinating {
     /// Claude: nothing is pressed, dictated or sent. Ends any dictation already in progress first, the same
     /// as `calibrate()` does, so a hold left over from real use cannot fire once the tour reads it.
     func enterGesturePractice(_ sink: TourPracticeSink) {
-        send.afterStop = false
-        gestures.reset()
-        scroll.cancel()
+        standDown()
         if ctx.listening != nil { dictation.endWhenIdle(reason: "tour practice") }
         practiceSink = sink
         wake()
@@ -424,16 +417,13 @@ final class Coordinator: AppCoordinating {
 
     func exitGesturePractice() {
         practiceSink = nil
-        gestures.reset()
-        scroll.cancel()
+        standDown()
         wake()
     }
 
     func enterTour() {
         tourOpen = true
-        send.afterStop = false
-        gestures.reset()
-        scroll.cancel()
+        standDown()
         if ctx.listening != nil { dictation.endWhenIdle(reason: "tour opened") }
         focus.forgetTargetAndCandidate()
         dot.clear()
@@ -445,8 +435,7 @@ final class Coordinator: AppCoordinating {
     func exitTour() {
         tourOpen = false
         if settings.enabled, !Permissions.accessibilityTrusted { promptAccessibilityOnce() }
-        gestures.reset()
-        scroll.cancel()
+        standDown()
         wake()
     }
 
@@ -533,9 +522,7 @@ final class Coordinator: AppCoordinating {
         guard let covered = coverChange else { return }
         if covered {
             if ctx.listening != nil { ctx.usage.count(.safetyStop(.cameraCovered)); dictation.end(reason: "camera covered") }
-            send.afterStop = false
-            scroll.cancel()
-            gestures.reset()
+            standDown()
             Notifier.shared.notify(title: "Camera covered", body: "Gestures are off until the camera is uncovered.")
         }
         health.update()
@@ -788,6 +775,16 @@ final class Coordinator: AppCoordinating {
 
     // MARK: - Intents and cross-cutting steps
 
+    /// Drops what is under way or waiting to act: a send waiting for the stop, gestures, a scroll, a pane resize and
+    /// a deferred focus move. A new in-flight action is added here. Each caller ends a running dictation its own way.
+    private func standDown() {
+        send.afterStop = false
+        gestures.reset()
+        scroll.cancel()
+        panes.cancel()
+        focus.clearDeferred()
+    }
+
     private func apply(_ intent: GestureIntent) {
         switch intent {
         case .scroll, .dragScroll: break
@@ -942,13 +939,10 @@ final class Coordinator: AppCoordinating {
     private func interrupt(_ reason: String, stop: SafetyStop? = nil) {
         EnsembleLog.write("interrupt: \(reason)")
         dictation.markInterrupted()
-        send.afterStop = false; focus.clearDeferred()
+        standDown()
         returnKeys.reset()
         send.forget(); send.dropEarly()
         ctx.claudeDictations.forgetAll()
-        scroll.cancel()
-        panes.cancel()
-        gestures.reset()
         guard ctx.listening != nil else { pushOverlay(); return }
         if let stop { ctx.usage.count(.safetyStop(stop)) }
         if ctx.busy {
@@ -964,7 +958,7 @@ final class Coordinator: AppCoordinating {
         EnsembleLog.write("screens changed; calibration valid here: \(ctx.calibratedHere)")
         if ctx.listening != nil { dictation.end(reason: "screens changed") }
         if state.calibrating { CalibrationController.shared.cancel() }
-        scroll.cancel()
+        standDown()
         focus.forgetTarget()
         health.update()
         wake()
