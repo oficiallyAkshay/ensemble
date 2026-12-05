@@ -3,6 +3,28 @@
     <channel>
         <title>Ensemble</title>
         <item>
+            <title>0.2.61</title>
+            <pubDate>Sat, 05 Dec 2026 11:36:33 +0000</pubDate>
+            <sparkle:phasedRolloutInterval>86400</sparkle:phasedRolloutInterval>
+            <sparkle:version>641</sparkle:version>
+            <sparkle:shortVersionString>0.2.61</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.2</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description sparkle:format="markdown"><![CDATA[Changes since v0.2.60:
+
+- Ensemble now restarts itself to use an Accessibility permission that was granted while it was switched off.
+- The website's note about the unsigned app now describes the app only, and a microphone test uses a generic iPhone label.
+]]></description>
+            <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.61/Ensemble-0.2.61.dmg" length="6448018" type="application/octet-stream" sparkle:edSignature="BHZmKlJ/ksYedlbdSecohJPjJF33rrHX7bseoLD7Qlz8XBEWcZ7dTsPW6p89oHWrxphe4sWo7AsPObiCZartCA=="/>
+            <sparkle:deltas>
+                <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.61/Ensemble641-639.delta" sparkle:deltaFrom="639" length="74410" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="468432" sparkle:deltaFromSparkleLocales="Base" sparkle:edSignature="AIP1GzAO1q+5VCI5GF7raCXje3n2O2ritpZnhOfZolGW2NkQI98Pg6M7OxlZcmQoNmM0ctkMgUE4EclEtRIpBw=="/>
+            </sparkle:deltas>
+            <whatsNew>sparkles | Ensemble restarts itself after an Accessibility | Ensemble restarts itself after an Accessibility grant made while it was off
+wand.and.stars | The website's unsigned-app note and a | The website's unsigned-app note and a microphone test label are impersonal
+checkmark.circle | Fixes and polish | Smaller fixes and behind-the-scenes improvements.
+</whatsNew>
+        </item>
+        <item>
             <title>0.2.60</title>
             <pubDate>Sat, 05 Dec 2026 08:52:40 +0000</pubDate>
             <sparkle:phasedRolloutInterval>86400</sparkle:phasedRolloutInterval>
@@ -10,13 +32,7 @@
             <sparkle:shortVersionString>0.2.60</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.2</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Changes since v0.2.59:
-
-- A running pane resize now stops when the tour opens or closes, calibration starts, the camera is covered or goes off, the screens change or Ensemble is switched off.
-- The daily usage analysis now reads the report's allowed names from a file that a test keeps equal to the app's own list, so a new safety stop or refusal is not thrown away.
-- The contributor guides now describe the blur view the nose dot is built from and name only the covered-camera detector.
-]]></description>
-            <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.60/Ensemble-0.2.60.dmg" length="6447962" type="application/octet-stream" sparkle:edSignature="1qrGEFetics9MwhFUDlHnXVxU1hLKHv6xcMaJLQXKL2AxIVQJIclUYgHs4+gAZhyYT8tBK8AmfqFta8DEMcNDQ=="/>
+            <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.61/Ensemble-0.2.60.dmg" length="6447962" type="application/octet-stream" sparkle:edSignature="1qrGEFetics9MwhFUDlHnXVxU1hLKHv6xcMaJLQXKL2AxIVQJIclUYgHs4+gAZhyYT8tBK8AmfqFta8DEMcNDQ=="/>
             <sparkle:deltas>
                 <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.60/Ensemble639-636.delta" sparkle:deltaFrom="636" length="85106" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="468432" sparkle:deltaFromSparkleLocales="Base" sparkle:edSignature="asi8Wlz9qpb4a7bDS1lCkz3srizBRbEjh7KKhHdm6mk60gicTG8gsdP9UTPYRwsU0Z7pHrFezV0JrHoORwVnCQ=="/>
             </sparkle:deltas>
@@ -42,24 +58,6 @@ wand.and.stars | A test fails if the 10-second | A test fails if the 10-second n
 hand.raised | A test pins the 3-second unreadable-microphone | A test pins the 3-second unreadable-microphone alarm limit
 gearshape | A test pins the 0.3-second draft | A test pins the 0.3-second draft quiet time to the safety page
 bolt | Development builds get the hardened runtime; | Development builds get the hardened runtime; release signing stays as it was
-</whatsNew>
-        </item>
-        <item>
-            <title>0.2.58</title>
-            <pubDate>Fri, 04 Dec 2026 09:06:48 +0000</pubDate>
-            <sparkle:phasedRolloutInterval>86400</sparkle:phasedRolloutInterval>
-            <sparkle:version>625</sparkle:version>
-            <sparkle:shortVersionString>0.2.58</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.2</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.59/Ensemble-0.2.58.dmg" length="6447802" type="application/octet-stream" sparkle:edSignature="j4O2ArQGOr23ZkcMbHaZHBD4C5HlmYhGmwuq5RhgmUG63zSsMbCjHeLxuPDV8Oxp28CAX4k2J84S/KQVlPy/DQ=="/>
-            <sparkle:deltas>
-                <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.58/Ensemble625-621.delta" sparkle:deltaFrom="621" length="146886" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="468432" sparkle:deltaFromSparkleLocales="Base" sparkle:edSignature="Pz0KtObDUsLE6E4WPxTSNbFqWzteniz7c2Kl7z9XPJeGSsEYANAAOmoOUpn9r+9mMj0Hgc8gQf8j+N5wuqYmDw=="/>
-            </sparkle:deltas>
-            <whatsNew>sparkles | Settings and the tour show the | Settings and the tour show the calibration date of the camera in use; the hand motion file exists once; guides match the
-wand.and.stars | Home page 3D cards show their | Home page 3D cards show their still picture before the scene loads
-hand.raised | Remove the old manual Linux and | Remove the old manual Linux and Windows test workflow
-gearshape | Release docs name the release workflow | Release docs name the release workflow as the normal route and the Mac as the fallback
 </whatsNew>
         </item>
     </channel>
