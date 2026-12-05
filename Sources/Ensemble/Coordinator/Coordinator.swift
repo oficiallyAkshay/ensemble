@@ -200,8 +200,8 @@ final class Coordinator: AppCoordinating {
         headphone.start()
         ctx.latestHead = nil
         reconcileAway()
-        health.away = awayState.isAway
-        if !awayState.isAway { engine.start(cameraName: settings.cameraName) }
+        health.cameraOff = !cameraWanted
+        if !health.cameraOff { engine.start(cameraName: settings.cameraName) }
         tickTimer?.invalidate(); tickTimer = nil
         lastTickAt = -.infinity
         tick()
@@ -224,7 +224,7 @@ final class Coordinator: AppCoordinating {
     // MARK: - Away (lock, sleep, screen saver)
 
     /// Nobody can be at the Mac: the camera goes off (nothing is read while the screen is locked) and nothing
-    /// acts on Claude, focus included. It comes back on when every reason has cleared.
+    /// acts on Claude, focus included. It is wanted again when every reason has cleared.
     private func setAway(_ reason: AwayReason, _ on: Bool) {
         guard awayState.set(reason, on) else { return }
         applyAway()
@@ -241,10 +241,23 @@ final class Coordinator: AppCoordinating {
     }
 
     private func applyAway() {
-        let away = awayState.isAway
-        health.away = away
-        if away {
-            EnsembleLog.write("away (\(awayState.reasons.map(\.rawValue).sorted().joined(separator: ", "))): camera off")
+        if awayState.isAway { EnsembleLog.write("away (\(awayState.reasons.map(\.rawValue).sorted().joined(separator: ", ")))") }
+        updateCamera()
+    }
+
+    private var cameraWanted: Bool {
+        CameraNeed.wanted(away: awayState.isAway, claudeRunning: ctx.agent.claudeIsRunning(),
+                          calibrating: state.calibrating, tourOpen: tourOpen)
+    }
+
+    /// Switches the camera off or back on as `CameraNeed` says. Acts only on a change, so a camera that failed
+    /// keeps the 5 s retry in `HealthMonitor` instead of being restarted by every check.
+    private func updateCamera() {
+        let off = !cameraWanted
+        guard off != health.cameraOff else { return }
+        health.cameraOff = off
+        if off {
+            EnsembleLog.write("camera off")
             engine.stop()
             ctx.latestHead = nil
             focus.forgetTargetAndCandidate()
@@ -256,7 +269,7 @@ final class Coordinator: AppCoordinating {
             ctx.overlay.setGesture(nil)
             pushOverlay()
         } else if health.running, settings.enabled, !engine.isRunning {
-            EnsembleLog.write("back at the Mac: camera on")
+            EnsembleLog.write("camera on")
             ctx.latestHead = nil
             engine.start(cameraName: settings.cameraName)
         }
@@ -721,7 +734,11 @@ final class Coordinator: AppCoordinating {
     /// skips the idle slowdown (a change is worth reading at once) and, when one is in flight, runs after it.
     private func refreshSessions(notified: Bool = false) {
         wake()
-        if health.running, !awayState.isAway { ctx.usage.activeTick() }
+        // Before the early returns below: a missed "back" must not keep the camera off for the tour or calibration.
+        if awayState.isAway { reconcileAway() }
+        // Before the permission check, whose camera retry must see what is wanted now.
+        if health.running { updateCamera() }
+        if health.running, !health.cameraOff { ctx.usage.activeTick() }
         health.checkPermissions()
         microphone.restoreIfNeeded()
         let claudeUp = ctx.agent.claudeIsRunning()
@@ -730,7 +747,6 @@ final class Coordinator: AppCoordinating {
             health.sessionsScanned = false; ctx.sessions = []; ctx.claudeDictations.forgetAll()
             focus.forgetAll(); send.forget(); scroll.cancel(); health.update(); return
         }
-        if awayState.isAway { reconcileAway() }
         // No refresh while dictating: a slow Claude tree walk would otherwise trip the Accessibility stall limit mid-hold.
         guard ctx.listening == nil else { return }
         // A width step reads the frames itself after its own keys, which Claude reports as divider changes.
