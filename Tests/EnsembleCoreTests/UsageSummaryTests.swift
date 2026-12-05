@@ -81,6 +81,19 @@ import Testing
         }
     }
 
+    /// The usage triage script keeps no list of its own: it loads this file, so a name the app can send and the file
+    /// lacks would have every report that carries it thrown away.
+    @Test func theTriageScriptsNamesFileMatchesTheApp() throws {
+        struct Shared: Decodable { let names: [String]; let schema_version: Int; let salt: String }
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("scripts/usage-names.json")
+        let shared = try JSONDecoder().decode(Shared.self, from: Data(contentsOf: file))
+        let differing = Set(shared.names).symmetricDifference(UsageAllowlist.names).sorted()
+        #expect(differing.isEmpty, "update scripts/usage-names.json: \(differing) is on one side only")
+        #expect(shared.schema_version == UsagePolicy.schemaVersion)
+        #expect(shared.salt == UsageChecksum.salt)
+    }
+
     // MARK: Checksum
 
     @Test func checksumIsTheDocumentedHash() {

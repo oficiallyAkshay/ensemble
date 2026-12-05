@@ -42,28 +42,23 @@ HOST = "https://us.posthog.com"
 ROW_LIMIT = 50000
 LOOKBACK_DAYS = 60  # only the feed alerts use it; the rules stay on --days
 STALE_DAYS = 3
-SALT = "ensemble-usage-1"
-SCHEMA_VERSION = 1
 
-# Mirrors UsageEvents.swift. A name that is not here is not something the app can send.
-GESTURES = ["pinch", "thumbs_up", "scroll", "peace", "scissors"]
-REFUSALS = ["not_in_front", "nothing_dictated", "typed_or_clicked", "empty_draft", "claude_not_ready",
-            "other_microphone", "busy", "no_face", "camera_covered", "screen_locked", "stop_unconfirmed",
-            "turned_off", "other"]
-STOPS = ["dead_man", "standing_check", "multiple_faces", "no_face", "camera_covered", "other_microphone",
-         "typing_or_click", "input_device_changed", "sleep_or_lock", "claude_quit"]
+# What the app can send. A Swift test keeps this file equal to the app's own list, schema version and salt.
+with open(os.path.join(HERE, "usage-names.json"), encoding="utf-8") as _f:
+    _APP = json.load(_f)
+SALT, SCHEMA_VERSION = _APP["salt"], _APP["schema_version"]
+ALLOWED_NAMES = set(_APP["names"])
 
-FIXED_NAMES = {"app_version", "macos_version", "schema_version", "launches", "active_minutes", "focus_moves",
-               "camera_width", "camera_height", "camera_fps", "chk"}
-COUNT_NAMES = {"launches", "active_minutes", "focus_moves", "camera_width", "camera_height", "camera_fps",
-               "schema_version"}
-for _g in GESTURES:
-    COUNT_NAMES |= {"gesture_%s_attempted" % _g, "gesture_%s_succeeded" % _g}
-for _r in REFUSALS:
-    COUNT_NAMES.add("sends_refused_%s" % _r)
-for _s in STOPS:
-    COUNT_NAMES.add("safety_stops_%s" % _s)
-ALLOWED_NAMES = FIXED_NAMES | COUNT_NAMES
+
+def _kinds(prefix, suffix=""):
+    return [n[len(prefix):len(n) - len(suffix)] for n in _APP["names"] if n.startswith(prefix) and n.endswith(suffix)]
+
+
+GESTURES = _kinds("gesture_", "_attempted")
+REFUSALS = _kinds("sends_refused_")
+STOPS = _kinds("safety_stops_")
+# Every name is a count except the text ones, which are checked on their own, and PostHog's `$` flags.
+COUNT_NAMES = {n for n in ALLOWED_NAMES if not n.startswith("$")} - {"app_version", "macos_version", "chk"}
 
 # Upper bounds for a plausible single day. Anything above is forged or broken.
 MAX_BY_NAME = {"active_minutes": 1440, "launches": 1000, "camera_width": 16384, "camera_height": 16384,

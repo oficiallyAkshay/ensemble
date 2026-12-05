@@ -370,7 +370,7 @@ class AnalysisAlert(unittest.TestCase):
         scripts, bin_dir = os.path.join(root, "scripts"), os.path.join(root, "bin")
         os.makedirs(scripts)
         os.makedirs(bin_dir)
-        for name in ("usage-monitor.sh", "usage-triage.py", "usage-thresholds.json"):
+        for name in ("usage-monitor.sh", "usage-triage.py", "usage-thresholds.json", "usage-names.json"):
             with open(os.path.join(HERE, name), encoding="utf-8") as src, \
                     open(os.path.join(scripts, name), "w", encoding="utf-8") as dst:
                 dst.write(src.read())
