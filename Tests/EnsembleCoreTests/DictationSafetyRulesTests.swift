@@ -24,6 +24,19 @@ import Testing
         #expect(DictationRules.holdLoss(holdActive: false, heartbeatAge: 30, longestStall: 30) == nil)
     }
 
+    // The safety page promises 10 seconds. The limit is a number in the app layer, which tests cannot import, so
+    // this reads it from the source: the check and its message must each appear once, with a plain 10.
+    @Test func theNoFaceStopIsTenSecondsAsTheSafetyPageSays() throws {
+        let path = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Sources/Ensemble/Coordinator/DictationController.swift").path
+        let source = try String(contentsOfFile: path, encoding: .utf8)
+        let check = source.matches(of: #/if now - ctx\.lastOneFaceT > ([0-9._]+) \{/#).map { String($0.1) }
+        let message = source.matches(of: #/"No face for ([0-9]+) seconds; dictation stopped"/#).map { String($0.1) }
+        #expect(check == ["10"])
+        #expect(message == ["10"])
+    }
+
     // MARK: The fallback alarm for an unconfirmed stop
 
     @Test func aStopUnconfirmedForThreeSecondsSoundsTheAlarm() {
