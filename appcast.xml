@@ -3,6 +3,29 @@
     <channel>
         <title>Ensemble</title>
         <item>
+            <title>0.2.60</title>
+            <pubDate>Sat, 05 Dec 2026 08:52:40 +0000</pubDate>
+            <sparkle:phasedRolloutInterval>86400</sparkle:phasedRolloutInterval>
+            <sparkle:version>639</sparkle:version>
+            <sparkle:shortVersionString>0.2.60</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.2</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description sparkle:format="markdown"><![CDATA[Changes since v0.2.59:
+
+- A running pane resize now stops when the tour opens or closes, calibration starts, the camera is covered or goes off, the screens change or Ensemble is switched off.
+- The daily usage analysis now reads the report's allowed names from a file that a test keeps equal to the app's own list, so a new safety stop or refusal is not thrown away.
+- The contributor guides now describe the blur view the nose dot is built from and name only the covered-camera detector.
+]]></description>
+            <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.60/Ensemble-0.2.60.dmg" length="6447962" type="application/octet-stream" sparkle:edSignature="1qrGEFetics9MwhFUDlHnXVxU1hLKHv6xcMaJLQXKL2AxIVQJIclUYgHs4+gAZhyYT8tBK8AmfqFta8DEMcNDQ=="/>
+            <sparkle:deltas>
+                <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.60/Ensemble639-636.delta" sparkle:deltaFrom="636" length="85106" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="468432" sparkle:deltaFromSparkleLocales="Base" sparkle:edSignature="asi8Wlz9qpb4a7bDS1lCkz3srizBRbEjh7KKhHdm6mk60gicTG8gsdP9UTPYRwsU0Z7pHrFezV0JrHoORwVnCQ=="/>
+            </sparkle:deltas>
+            <whatsNew>sparkles | One stand-down step now also stops | One stand-down step now also stops a running pane resize
+wand.and.stars | The usage analysis reads the app's | The usage analysis reads the app's report names from one file a test keeps equal to the app
+hand.raised | Contributor guides describe the nose dot | Contributor guides describe the nose dot blur view and the one camera detector
+</whatsNew>
+        </item>
+        <item>
             <title>0.2.59</title>
             <pubDate>Sat, 05 Dec 2026 08:11:50 +0000</pubDate>
             <sparkle:phasedRolloutInterval>86400</sparkle:phasedRolloutInterval>
@@ -10,21 +33,7 @@
             <sparkle:shortVersionString>0.2.59</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.2</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Changes since v0.2.58:
-
-- Ensemble now switches the camera off while Claude desktop is closed and back on when it opens; calibration and the tour still use it.
-- Tests now fail if the 10-second no-face dictation stop drifts from its current value.
-- Tests now fail if the 3-second unreadable-microphone alarm limit drifts from its current value.
-- Tests now fail if the 0.3-second draft quiet time drifts from what the safety page promises.
-- Development builds now run under the macOS hardened runtime as a trial, and the build fails if they lose it; releases are signed exactly as before, and the release script refuses to run with the development-build switch set.
-- Bump @playwright/test from 1.56.1 to 1.65.1 in /docs/live/test/browsers (#310)
-- Weekly package updates cover the Firefox and WebKit test folder (#309)
-- The privacy page now lists every way the app uses the keyboard (the Return watch during a dictation and the key hold during a resize) and the optional microphone loudness behind the sound bars, matching the safety page.
-- The checks use zizmor-action 0.9.2, CodeQL action 4.39.5 and Scorecard action 2.6.0 (#307)
-- Workflows stop naming the removed hand-recording page (#306)
-- A library release is no longer marked as the latest release, so the website's download links keep pointing at the app.
-]]></description>
-            <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.59/Ensemble-0.2.59.dmg" length="6448230" type="application/octet-stream" sparkle:edSignature="TaD5Yy+x3i9ccATrjBBXtd3xIPmUbf5EflqEJkjznTS1Mj2qq4FSkHZIT5trvL8HgBvnUncYQ3fPcy7HIwRCAA=="/>
+            <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.60/Ensemble-0.2.59.dmg" length="6448230" type="application/octet-stream" sparkle:edSignature="TaD5Yy+x3i9ccATrjBBXtd3xIPmUbf5EflqEJkjznTS1Mj2qq4FSkHZIT5trvL8HgBvnUncYQ3fPcy7HIwRCAA=="/>
             <sparkle:deltas>
                 <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.59/Ensemble636-625.delta" sparkle:deltaFrom="625" length="167450" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="468432" sparkle:deltaFromSparkleLocales="Base" sparkle:edSignature="C91s3OpuU3Pi6EpP7Pq7jic/muab2ifffvU/F6DTae9gTZaNovmxJOFASGN+dz/YRa7QNTuNAUquNUzLd/yaBg=="/>
             </sparkle:deltas>
@@ -51,25 +60,6 @@ bolt | Development builds get the hardened runtime; | Development builds get the
 wand.and.stars | Home page 3D cards show their | Home page 3D cards show their still picture before the scene loads
 hand.raised | Remove the old manual Linux and | Remove the old manual Linux and Windows test workflow
 gearshape | Release docs name the release workflow | Release docs name the release workflow as the normal route and the Mac as the fallback
-</whatsNew>
-        </item>
-        <item>
-            <title>0.2.57</title>
-            <pubDate>Fri, 04 Dec 2026 05:19:04 +0000</pubDate>
-            <sparkle:phasedRolloutInterval>86400</sparkle:phasedRolloutInterval>
-            <sparkle:version>621</sparkle:version>
-            <sparkle:shortVersionString>0.2.57</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.2</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.58/Ensemble-0.2.57.dmg" length="6447102" type="application/octet-stream" sparkle:edSignature="OLYDqxFB6XGmOLZQMzkqUX4UMGWhD1+J6/B37lJCRjRGL2TRyjzpGE7+Dvyu0nMKMwZ3LApuU+YI0RKCiyaIDQ=="/>
-            <sparkle:deltas>
-                <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.57/Ensemble621-615.delta" sparkle:deltaFrom="615" length="162150" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="468432" sparkle:deltaFromSparkleLocales="Base" sparkle:edSignature="19hTuq6eQwyrIfrR82VTxb45/nNCf0PO/1ZHO3CnptHgyOLOlAZSvxlcYDFUSkjatheVh4aQX0BT1ax5GxGpAg=="/>
-            </sparkle:deltas>
-            <whatsNew>sparkles | Remove the setting that let pinch-and-drag | Remove the setting that let pinch-and-drag scroll other apps
-wand.and.stars | Remove the unlinked hand-recording page from | Remove the unlinked hand-recording page from the website
-hand.raised | Website test guides stop promising checks | Website test guides stop promising checks that no workflow runs
-gearshape | Update | Update
-bolt | Release notes start from the previous | Release notes start from the previous app release, and the update feed upload is retried
 </whatsNew>
         </item>
     </channel>
