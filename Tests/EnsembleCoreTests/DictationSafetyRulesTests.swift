@@ -75,6 +75,7 @@ import Testing
     // MARK: An unreadable microphone with a record open
 
     @Test func unreadableForLongEnoughWithARecordSoundsTheAlarm() {
+        #expect(DictationRules.unreadableLimit == 3)
         #expect(DictationRules.escalateUnreadable(recordOpen: true, holdActive: false, unreadableFor: DictationRules.unreadableLimit))
         #expect(DictationRules.escalateUnreadable(recordOpen: true, holdActive: false, unreadableFor: 30))
     }
