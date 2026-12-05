@@ -10,7 +10,7 @@ import Testing
     static let standing: Desk.V = (0, 35, 70)
 
     static func samples(_ f: CGRect, from head: Desk.V, _ to: (CGPoint) -> Desk.V) -> [CalibrationSample] {
-        Desk.targets(in: f).map {
+        CalibrationTargets.points(in: f).map {
             let r = Desk.reading(head: head, target: to($0))
             return CalibrationSample(yaw: r.yaw, pitch: r.pitch, target: $0, position: r.position)
         }
@@ -67,7 +67,8 @@ import Testing
         let seated = sitOnly.raw(for: r).map { Double(hypot($0.x - aim.x, $0.y - aim.y)) } ?? .infinity
         let withSpot = both.raw(for: r).map { Double(hypot($0.x - aim.x, $0.y - aim.y)) } ?? .infinity
         #expect(seated > 200)
-        #expect(withSpot < 60)
+        // 64.5 on the app's own dots, 4% in from each edge: the wider spread leaves a little more at the centre.
+        #expect(withSpot < 70)
     }
 
     @Test func movingBetweenSpotsSwitchesOnceAndReportsTheSpot() {

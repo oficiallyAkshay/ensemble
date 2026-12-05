@@ -54,16 +54,10 @@ struct Desk {
                                position: HeadPosition(x: -origin.x, y: origin.y - cameraHeight, z: -origin.z))
     }
 
-    static func targets(in f: CGRect) -> [CGPoint] {
-        let dx = f.width * 0.08, dy = f.height * 0.08
-        return [CGPoint(x: f.midX, y: f.midY), CGPoint(x: f.minX + dx, y: f.midY), CGPoint(x: f.maxX - dx, y: f.midY),
-                CGPoint(x: f.midX, y: f.minY + dy), CGPoint(x: f.midX, y: f.maxY - dy)]
-    }
-
     /// The pointer calibrated the way the app does: five dots per screen from `head`.
     static func calibratedPointer(head: V = (0, 0, 70), sway: Bool = false, withPosition: Bool = true) -> NosePointer {
         func samples(_ f: CGRect, _ to: (CGPoint) -> V) -> [CalibrationSample] {
-            targets(in: f).map {
+            CalibrationTargets.points(in: f).map {
                 let r = reading(head: head, target: to($0), sway: sway)
                 return CalibrationSample(yaw: r.yaw, pitch: r.pitch, target: $0, position: withPosition ? r.position : nil)
             }
