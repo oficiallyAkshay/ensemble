@@ -15,7 +15,8 @@ final class HealthMonitor {
     private(set) var trackerReady = false
     private(set) var accessibilityTrusted = true
     /// Reopens Ensemble once when Accessibility is granted while it runs (macOS applies the grant only to a new process).
-    private var grantRelaunch = GrantRelaunch(startedWithGrant: true)
+    /// Built once, at launch: a grant made while Ensemble is switched off must still count as new at the next switch-on.
+    private var grantRelaunch: GrantRelaunch
     /// False while the tour is open: its permissions step shows the grant live and the tour must not be torn down.
     var relaunchOnGrantAllowed: () -> Bool = { true }
     private(set) var cameraAllowed = true
@@ -27,13 +28,13 @@ final class HealthMonitor {
     init(ctx: CoordinatorContext, engine: VisionEngine) {
         self.ctx = ctx
         self.engine = engine
+        grantRelaunch = GrantRelaunch(startedWithGrant: Permissions.accessibilityTrusted)
     }
 
     /// Ensemble is turning on: read both permissions and forget earlier camera trouble.
     func begin() {
         running = true
         accessibilityTrusted = Permissions.accessibilityTrusted
-        grantRelaunch = GrantRelaunch(startedWithGrant: Permissions.accessibilityTrusted)
         cameraAllowed = Permissions.cameraAllowed
         cameraProblem = nil; trackerFailure = nil; trackerReady = false
         lastCameraRestart = Date()

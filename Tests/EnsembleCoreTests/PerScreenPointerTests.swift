@@ -26,16 +26,10 @@ import Testing
         return (atan2(x, z), atan2(y, hypot(x, z)))
     }
 
-    static func targets(in f: CGRect) -> [CGPoint] {
-        let dx = f.width * 0.08, dy = f.height * 0.08
-        return [CGPoint(x: f.midX, y: f.midY), CGPoint(x: f.minX + dx, y: f.midY), CGPoint(x: f.maxX - dx, y: f.midY),
-                CGPoint(x: f.midX, y: f.minY + dy), CGPoint(x: f.midX, y: f.maxY - dy)]
-    }
-
     static func screens() -> [PointerScreen] {
-        [PointerScreen(id: "main", frame: mainFrame, samples: targets(in: mainFrame).map {
+        [PointerScreen(id: "main", frame: mainFrame, samples: CalibrationTargets.points(in: mainFrame).map {
             let a = angles(forMain: $0); return CalibrationSample(yaw: a.0, pitch: a.1, target: $0) }),
-         PointerScreen(id: "portrait", frame: portraitFrame, samples: targets(in: portraitFrame).map {
+         PointerScreen(id: "portrait", frame: portraitFrame, samples: CalibrationTargets.points(in: portraitFrame).map {
             let a = angles(forPortrait: $0); return CalibrationSample(yaw: a.0, pitch: a.1, target: $0) })]
     }
 

@@ -43,9 +43,6 @@ jobs:
       - name: Update signature check test
         run: bash scripts/test-check-update-signature.sh 2>&1 | tee /tmp/ensemble-ci-update-signature.log
 
-      - name: Test
-        run: swift test 2>&1 | tee /tmp/ensemble-ci-test.log
-
       # An ad-hoc signed bundle, so the checks below read the real app; it is never uploaded or installed.
       - name: Bundle
         env:

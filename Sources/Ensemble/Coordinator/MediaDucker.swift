@@ -104,7 +104,7 @@ final class MediaDucker {
         let me = ProcessInfo.processInfo.processIdentifier
         return procs.contains { p in
             p.isRunningOutput && p.pid != me
-                && !p.bundleID.hasPrefix("com.anthropic.claudefordesktop")
+                && !p.bundleID.hasPrefix(ClaudeLabels.bundleID)
                 && !p.bundleID.localizedCaseInsensitiveContains("systemsound")
                 && !p.bundleID.hasPrefix("com.apple.audio")
         }

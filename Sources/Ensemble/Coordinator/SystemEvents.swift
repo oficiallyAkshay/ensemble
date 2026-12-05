@@ -46,7 +46,7 @@ enum SystemEvents {
         }
         ws.addObserver(forName: NSWorkspace.didLaunchApplicationNotification, object: nil, queue: .main) { note in
             let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
-            guard app?.bundleIdentifier?.hasPrefix("com.anthropic.claudefordesktop") == true else { return }
+            guard app?.bundleIdentifier?.hasPrefix(ClaudeLabels.bundleID) == true else { return }
             MainActor.assumeIsolated { EnsembleLog.write("Claude launched; sweeping"); sweep() }
         }
         NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { _ in

@@ -133,8 +133,8 @@ These are not style preferences. A pull request that breaks one will not be merg
 4. Run `swift build`, the tests and the repository checks above.
 5. Commit with a message that states the outcome ("Hold-to-send stops counting after a keystroke"), not the mechanism.
    No emojis in commits, code, comments or docs. Do not amend or force-push a branch someone has reviewed.
-6. Open a pull request against `main`. `gate` must pass: it waits for `ci` (build, tests and the repository's own checks on a macOS runner), `hygiene`
-   (zizmor, pinact, secrets scan, private-notes scan), `website-tests`, `coverage` (every changed line in `Sources/EnsembleCore` covered, and total
+6. Open a pull request against `main`. `gate` must pass: it waits for `ci` (build and the repository's own checks on a macOS runner), `hygiene`
+   (zizmor, pinact, secrets scan, private-notes scan), `website-tests`, `coverage` (the tests, every changed line in `Sources/EnsembleCore` covered, and total
    coverage not below `.github/coverage-baseline.json`), `periphery` (no unused declarations in EnsembleCore) and `script-tests` (the usage triage script's tests). A pull request that changes dictation, sending or the Accessibility bridge
    gets a manual check on a real Mac with Claude desktop; say what you ran.
 7. The maintainer merges once the checks pass.

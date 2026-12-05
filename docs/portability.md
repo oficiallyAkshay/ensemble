@@ -23,7 +23,7 @@ Ensemble's session code sits behind one adapter interface. The Claude desktop ap
 
 Neither check is part of `gate`.
 
-The current test count is in the logs of the `ci` test job on macOS and of the `core-release` dry run on Linux and Windows. It is deliberately not copied onto this page, because it changes with every pull request that adds a test.
+The current test count is in the logs of the `coverage` job of `ci.yml` on macOS and of the `core-release` dry run on Linux and Windows. It is deliberately not copied onto this page, because it changes with every pull request that adds a test.
 
 ## Rules learned while porting
 

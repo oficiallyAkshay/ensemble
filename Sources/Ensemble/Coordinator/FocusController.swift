@@ -42,7 +42,7 @@ final class FocusController {
     }
 
     private static func isClaude(_ app: NSRunningApplication?) -> Bool {
-        app?.bundleIdentifier?.hasPrefix("com.anthropic.claudefordesktop") == true
+        app?.bundleIdentifier == ClaudeLabels.bundleID
     }
 
     /// Ensemble itself only ever activates Claude, so any other app becoming active was your choice.
@@ -190,7 +190,7 @@ final class FocusController {
     private func lookedAt(_ session: ClaudeSession) {
         let action = FocusPolicy.action(
             for: session, lastFocusedId: lastFocusedId,
-            claudeInFront: NSWorkspace.shared.frontmostApplication?.bundleIdentifier?.hasPrefix("com.anthropic.claudefordesktop") == true,
+            claudeInFront: Self.isClaude(NSWorkspace.shared.frontmostApplication),
             busy: ctx.busy, secondsSinceInput: ClaudeBridge.secondsSinceTypingOrClick(),
             inputQuiet: CoordinatorContext.inputQuiet, listeningId: ctx.listening?.id)
         switch action {
