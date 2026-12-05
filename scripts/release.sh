@@ -32,6 +32,8 @@ done
 
 log() { echo "[$(date -u +%FT%TZ)] $*"; }
 die() { log "error: $*" >&2; exit 1; }
+# The development-build switch turns on the hardened-runtime trial in scripts/bundle.sh; no release may carry it.
+[ -z "${ENSEMBLE_DEV_BUILD:-}" ] || die "ENSEMBLE_DEV_BUILD is set: a release never carries development-build signing; unset it and run again"
 # Runs a command that talks to Apple's notary service, or only prints it in a dry run.
 apple() { if [ "$DRY_RUN" = "1" ]; then log "DRY-RUN: $*"; else "$@"; fi; }
 

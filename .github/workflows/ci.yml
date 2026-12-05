@@ -58,6 +58,21 @@ jobs:
       - name: Size check
         run: scripts/check-size.sh 2>&1 | tee /tmp/ensemble-ci-size.log
 
+      # The development-build trial: the same ad-hoc bundle with the switch on must carry the hardened runtime and the
+      # library-validation exception, and the release script must refuse to start with the switch set. The release
+      # script's own log copy is skipped (ENSEMBLE_RELEASE_LOGGING), so its error line is in this log when it exits.
+      - name: Development build signing
+        env:
+          ENSEMBLE_SIGN_IDENTITY: "-"
+        run: |
+          ENSEMBLE_DEV_BUILD=1 zsh scripts/bundle.sh 2>&1 | tee /tmp/ensemble-ci-dev-bundle.log
+          grep -q 'signature check passed: development build, hardened runtime on, library-validation exception present' /tmp/ensemble-ci-dev-bundle.log
+          OUT=/tmp/ensemble-ci-dev-release.log
+          if ENSEMBLE_DEV_BUILD=1 ENSEMBLE_RELEASE_LOGGING=1 scripts/release.sh --dry-run > "$OUT" 2>&1; then cat "$OUT"; exit 1; fi
+          cat "$OUT"
+          grep -q 'ENSEMBLE_DEV_BUILD is set' "$OUT"
+          if grep -q 'step 1/5' "$OUT"; then exit 1; fi
+
       # The release path (hash-pinned uv, the disk image built from the hash-checked list) is tried here, so a release never
       # finds it broken. It runs only when a file it depends on changed; the checkout is one commit deep, so the parent is fetched first.
       - name: Release dry run and hash check
