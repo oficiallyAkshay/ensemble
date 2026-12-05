@@ -3,6 +3,39 @@
     <channel>
         <title>Ensemble</title>
         <item>
+            <title>0.2.59</title>
+            <pubDate>Sat, 05 Dec 2026 08:11:50 +0000</pubDate>
+            <sparkle:phasedRolloutInterval>86400</sparkle:phasedRolloutInterval>
+            <sparkle:version>636</sparkle:version>
+            <sparkle:shortVersionString>0.2.59</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.2</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description sparkle:format="markdown"><![CDATA[Changes since v0.2.58:
+
+- Ensemble now switches the camera off while Claude desktop is closed and back on when it opens; calibration and the tour still use it.
+- Tests now fail if the 10-second no-face dictation stop drifts from its current value.
+- Tests now fail if the 3-second unreadable-microphone alarm limit drifts from its current value.
+- Tests now fail if the 0.3-second draft quiet time drifts from what the safety page promises.
+- Development builds now run under the macOS hardened runtime as a trial, and the build fails if they lose it; releases are signed exactly as before, and the release script refuses to run with the development-build switch set.
+- Bump @playwright/test from 1.56.1 to 1.65.1 in /docs/live/test/browsers (#310)
+- Weekly package updates cover the Firefox and WebKit test folder (#309)
+- The privacy page now lists every way the app uses the keyboard (the Return watch during a dictation and the key hold during a resize) and the optional microphone loudness behind the sound bars, matching the safety page.
+- The checks use zizmor-action 0.9.2, CodeQL action 4.39.5 and Scorecard action 2.6.0 (#307)
+- Workflows stop naming the removed hand-recording page (#306)
+- A library release is no longer marked as the latest release, so the website's download links keep pointing at the app.
+]]></description>
+            <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.59/Ensemble-0.2.59.dmg" length="6448230" type="application/octet-stream" sparkle:edSignature="TaD5Yy+x3i9ccATrjBBXtd3xIPmUbf5EflqEJkjznTS1Mj2qq4FSkHZIT5trvL8HgBvnUncYQ3fPcy7HIwRCAA=="/>
+            <sparkle:deltas>
+                <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.59/Ensemble636-625.delta" sparkle:deltaFrom="625" length="167450" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="468432" sparkle:deltaFromSparkleLocales="Base" sparkle:edSignature="C91s3OpuU3Pi6EpP7Pq7jic/muab2ifffvU/F6DTae9gTZaNovmxJOFASGN+dz/YRa7QNTuNAUquNUzLd/yaBg=="/>
+            </sparkle:deltas>
+            <whatsNew>sparkles | Switch the camera off while Claude | Switch the camera off while Claude desktop is closed
+wand.and.stars | A test fails if the 10-second | A test fails if the 10-second no-face dictation stop changes
+hand.raised | A test pins the 3-second unreadable-microphone | A test pins the 3-second unreadable-microphone alarm limit
+gearshape | A test pins the 0.3-second draft | A test pins the 0.3-second draft quiet time to the safety page
+bolt | Development builds get the hardened runtime; | Development builds get the hardened runtime; release signing stays as it was
+</whatsNew>
+        </item>
+        <item>
             <title>0.2.58</title>
             <pubDate>Fri, 04 Dec 2026 09:06:48 +0000</pubDate>
             <sparkle:phasedRolloutInterval>86400</sparkle:phasedRolloutInterval>
@@ -10,14 +43,7 @@
             <sparkle:shortVersionString>0.2.58</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.2</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Changes since v0.2.57:
-
-- Settings and the tour show the last calibration of the camera in use, and the guides match what the workflows and rules do.
-- Home page 3D cards show their still picture before the scene loads (#303)
-- An old manual Linux and Windows test workflow, whose note said the core did not run there, is removed; the library release dry run is the one Linux and Windows check, and the app itself does not change.
-- The agent instructions and the release guide now name the release workflow as the normal release route, and a release from the Mac only as the fallback when the workflow's run failed.
-]]></description>
-            <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.58/Ensemble-0.2.58.dmg" length="6447802" type="application/octet-stream" sparkle:edSignature="j4O2ArQGOr23ZkcMbHaZHBD4C5HlmYhGmwuq5RhgmUG63zSsMbCjHeLxuPDV8Oxp28CAX4k2J84S/KQVlPy/DQ=="/>
+            <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.59/Ensemble-0.2.58.dmg" length="6447802" type="application/octet-stream" sparkle:edSignature="j4O2ArQGOr23ZkcMbHaZHBD4C5HlmYhGmwuq5RhgmUG63zSsMbCjHeLxuPDV8Oxp28CAX4k2J84S/KQVlPy/DQ=="/>
             <sparkle:deltas>
                 <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.58/Ensemble625-621.delta" sparkle:deltaFrom="621" length="146886" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="468432" sparkle:deltaFromSparkleLocales="Base" sparkle:edSignature="Pz0KtObDUsLE6E4WPxTSNbFqWzteniz7c2Kl7z9XPJeGSsEYANAAOmoOUpn9r+9mMj0Hgc8gQf8j+N5wuqYmDw=="/>
             </sparkle:deltas>
@@ -44,23 +70,6 @@ wand.and.stars | Remove the unlinked hand-recording page from | Remove the unlin
 hand.raised | Website test guides stop promising checks | Website test guides stop promising checks that no workflow runs
 gearshape | Update | Update
 bolt | Release notes start from the previous | Release notes start from the previous app release, and the update feed upload is retried
-</whatsNew>
-        </item>
-        <item>
-            <title>0.2.56</title>
-            <pubDate>Sat, 28 Nov 2026 17:28:31 +0000</pubDate>
-            <sparkle:phasedRolloutInterval>86400</sparkle:phasedRolloutInterval>
-            <sparkle:version>615</sparkle:version>
-            <sparkle:shortVersionString>0.2.56</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.2</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.57/Ensemble-0.2.56.dmg" length="6450006" type="application/octet-stream" sparkle:edSignature="7wvN4By5IGQQJLgnZi3WI8y03mq7KzzaVpFDuZYHpYZN+5/FpWDfVc9H4h4H34JHCOkpHgpDRDXCm+83giDRBQ=="/>
-            <sparkle:deltas>
-                <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.56/Ensemble615-612.delta" sparkle:deltaFrom="612" length="110770" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="468432" sparkle:deltaFromSparkleLocales="Base" sparkle:edSignature="nawHCYYizN4XSTnevNtUIyCq4ZEvwBuCS6NwvQrEEl4wovX3qocAVbiKoyAdMgmXSUTTxg/YuemeGLfheqdNCw=="/>
-            </sparkle:deltas>
-            <whatsNew>sparkles | Switching Ensemble off stops its sound | Switching Ensemble off stops its sound meter and puts the old default microphone back
-wand.and.stars | Safety docs no longer promise that | Safety docs no longer promise that a second face pauses gestures
-hand.raised | The release guide stops automatic releases | The release guide stops automatic releases by switching the release workflow off
 </whatsNew>
         </item>
     </channel>
