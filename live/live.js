@@ -632,7 +632,7 @@ const HINTS = {
   dictated: { camera: '<strong>Double pinch</strong> (thumb and index, twice, quickly) to dictate into the session you are looking at.', mouse: '<strong>Click twice</strong>, quickly, to dictate into the session under the mouse.' },
   sent: { camera: 'Hold a <strong>thumbs-up</strong> to send what was typed.', mouse: 'Press and hold still: that is the <strong>thumbs-up</strong>. It sends.' },
   scrolled: { camera: '<strong>Pinch and drag</strong> up or down to scroll the session you are looking at.', mouse: 'Press and <strong>drag</strong> up or down to scroll the session under the mouse.' },
-  install: both(`Ensemble is <strong>unsigned</strong>: Akshay has not set up an Apple Developer certificate yet, so macOS blocks the first launch. After you download it, <a href="${APPLE_GUIDE}" target="_blank" rel="noopener">Apple's guide shows how to open it anyway</a>.`),
+  install: both(`Ensemble is <strong>unsigned</strong>: it has no Apple Developer certificate yet, so macOS blocks the first launch. After you download it, <a href="${APPLE_GUIDE}" target="_blank" rel="noopener">Apple's guide shows how to open it anyway</a>.`),
 };
 const SCENE = { dictated: 'dictate', sent: 'send', scrolled: 'scroll' };
 const CAPTION = { dictated: ['Double pinch', 'Double click'], sent: ['Thumbs-up, hold', 'Press and hold'], scrolled: ['Pinch and drag', 'Press and drag'], headphones: ['Press once, press twice', 'Press once, press twice'], install: ['Unsigned app', 'Unsigned app'] };
