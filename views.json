@@ -1,0 +1,18 @@
+{
+  "badge": "14 (7d) \u2022 72 (all-time)",
+  "last7": 14,
+  "last7_short": "14",
+  "metric": "views",
+  "repo": "oficiallyAkshay/ensemble",
+  "schema": 1,
+  "since": "2026-10-01",
+  "total": 72,
+  "total_short": "72",
+  "updated": "2026-12-06",
+  "window": {
+    "count": 15,
+    "days": 14,
+    "uniques": 8
+  },
+  "window_short": "15"
+}
