@@ -40,7 +40,7 @@
       accentInk: 0x8ab4ff,
       line: 0xc3cada, lineDim: 0x56607a, clear: 0x0f1218, bgTop: 0x0f1218, bgHorizon: 0x1b2232,
       gridCol: 0x2a3347, gridMajor: 0x4a5b82,
-      skin: 0xd4a07e, alu: 0x9aa2af, hinge: 0x0c0e12, bodyLine: 0xf2c48d,
+      skin: 0x9c6546, alu: 0x9aa2af, hinge: 0x0c0e12, bodyLine: 0xf2c48d,
       monBody: 0x1d222c, monScreen: 0x151922, paneDim: 0x3a4254, paneText: 0x4a5367, off: 0xff6b62,
       panel: 'linear-gradient(180deg,#171b23,#0f1218)', panelBorder: '#2a3040', panelShadow: 'rgba(0,0,0,0.4)',
       frame: {
