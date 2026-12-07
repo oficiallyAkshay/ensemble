@@ -981,7 +981,7 @@
       [['#ff5f57', 0], ['#febc2e', 1], ['#28c840', 2]].forEach(function (d) { ctx.fillStyle = d[0]; ctx.beginPath(); ctx.arc(20 + d[1] * 18, 19, 5, 0, 6.2832); ctx.fill(); });
       var titlePx = fz(13);
       ctx.fillStyle = C.dim; ctx.font = '600 ' + titlePx + 'px ' + SANS; ctx.textBaseline = 'alphabetic'; ctx.fillText('Claude', 82, 23 + (titlePx - 13) * 0.35);
-      skel = plainText || name === 'dictate';
+      skel = plainText;
       var row = name === 'peace' || name === 'scissors' ? panesAt(st.wide) : PANES;
       if (!hero) { place(row[1].x, row[1].w); row.forEach(function (p, i) { if (!p.focus) skeleton(p, i); }); }
       focused(st, name, t);
