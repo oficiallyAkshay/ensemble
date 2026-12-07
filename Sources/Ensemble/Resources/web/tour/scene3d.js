@@ -2062,7 +2062,7 @@
 
     var CAMS = {
       hero: { pos: new THREE.Vector3(0.4, 4.5, 5.4), look: new THREE.Vector3(0.4, 1.3, -1.0), fov: 30 },
-      desk: { pos: new THREE.Vector3(1.2, 3.6, 4.3), look: new THREE.Vector3(-0.25, 1.45, -1.2), fov: 48 },
+      desk: { pos: new THREE.Vector3(1.2, 5.0, 4.0), look: new THREE.Vector3(-0.45, 1.2, -1.2), fov: 42 },
       hand: { pos: new THREE.Vector3(3.35, 3.3, 5.0), look: new THREE.Vector3(3.35, 3.42, -3.2), fov: 33 },
       lid: { pos: new THREE.Vector3(0, 1.7, 5.2), look: new THREE.Vector3(0, 0.15, 0), fov: 36 }
     };
