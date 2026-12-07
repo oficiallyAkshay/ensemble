@@ -937,10 +937,6 @@
         micButton(bx - 42, by, 22);
         micRings(bx - 42, by, 22, ev, t);
       } else {
-        // the mode line is real text even on the website, so it follows the size floor; where it no longer fits it gets shorter, then goes
-        ctx.fillStyle = C.faint; ctx.font = fz(12.5) + 'px ' + SANS;
-        var modeLine = ['Plan mode  ·  Opus  ·  Auto-accept off', 'Plan mode'].filter(function (s) { return ctx.measureText(s).width <= CW - 72; })[0];
-        if (modeLine) ctx.fillText(modeLine, CX0 + 20, CY0 + 68);
         sendButton(bx, by, 17, text ? C.orange : C.send);
       }
     }
