@@ -178,7 +178,8 @@ async function startCamera() {
   if (load.status === 'rejected') {
     cam.value.getTracks().forEach((t) => t.stop());
     if (abort.signal.aborted) return;
-    showGate(`The trackers could not load (${load.reason?.message || load.reason}). You can use the mouse instead.`);
+    console.warn('trackers did not load', load.reason);
+    showGate('The trackers could not load. Check the connection and turn on the camera again, or use the mouse instead.');
     return;
   }
   try {

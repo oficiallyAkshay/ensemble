@@ -149,7 +149,7 @@ button { font-family: inherit; }
 }
 
 /* ---- the guide column: the 3D hand, then the progressor, then what Ensemble sees ---- */
-.ls-guide { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 14px; padding: 14px 16px 16px; overflow-y: auto; scrollbar-width: thin;
+.ls-guide { --e-muted: #5c5c5c; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 14px; padding: 14px 16px 16px; overflow-y: auto; scrollbar-width: thin;
   background: #f4f5f7; border-left: 1px solid var(--e-line); }
 /* When live.js fails to load, the guide shows one message and nothing that the script would have filled. */
 .guide-fail { display: none; margin: 0; font-size: 14px; color: #1f2937; }
@@ -197,7 +197,7 @@ html[data-failed] .ls-guide > :not(.guide-fail) { display: none; }
 /* the headphone step's stand-in for the stem, and the unsigned-app note */
 .guide-tabs { flex: none; display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: #f0f0f0; }
 .guide-tab { flex: 1; font: 600 14px var(--e-font); letter-spacing: -0.01em; padding: 7px 10px; border: 0; border-radius: 999px; background: none; color: var(--e-muted); cursor: pointer; transition: background 0.25s ease, color 0.25s ease; }
-.guide-tab small { font: 500 14px var(--e-mono); letter-spacing: 0.05em; text-transform: uppercase; opacity: 0.8; }
+.guide-tab small { font: 500 14px var(--e-mono); letter-spacing: 0.05em; text-transform: uppercase; }
 .guide-tab[aria-selected="true"] { background: #fff; color: var(--e-ink); box-shadow: 0 1px 4px rgba(10, 10, 10, 0.12); }
 .guide-tab:focus-visible { outline: 2.5px solid var(--e-blue); outline-offset: 2px; }
 .guide-phones { gap: 10px; }
@@ -241,7 +241,8 @@ html[data-failed] .ls-guide > :not(.guide-fail) { display: none; }
 
 /* ---- overlays ---- */
 .ls-gate, .ls-finish { position: fixed; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(255, 255, 255, 0.5); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); z-index: 50; overflow-y: auto; }
-.ls-card { position: relative; width: min(520px, 100%); padding: 32px; border-radius: 28px; background: #fff; border: 1px solid var(--e-line); box-shadow: 0 40px 100px rgba(40, 30, 90, 0.28), 0 4px 16px rgba(10, 10, 10, 0.06); animation: ens-pop 0.6s var(--e-spring) both; }
+.ls-card { position: relative; width: min(520px, 100%); padding: 32px; border-radius: 28px; background: #fff; border: 1px solid var(--e-line); box-shadow: 0 40px 100px rgba(40, 30, 90, 0.28), 0 4px 16px rgba(10, 10, 10, 0.06); animation: ens-pop 0.6s var(--e-spring) backwards; }
+/* backwards, not both: a held transform keeps the card a stacking context, which paints the colour shapes over the card and its text. */
 .ls-app-icon { width: 72px; height: 72px; display: block; margin: -4px 0 12px; rotate: -6deg; filter: drop-shadow(0 10px 14px rgba(40, 30, 90, 0.3)); }
 .ls-card-mark { width: 26px; height: 26px; color: var(--e-ink); margin-bottom: 16px; }
 .ls-card h1 { margin: 0 0 10px; font: 700 30px/1.08 var(--e-display); letter-spacing: -0.035em; }
