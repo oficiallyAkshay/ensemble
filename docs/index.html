@@ -199,9 +199,12 @@
     .dl .giant { font-size: calc(22 * var(--u)); margin-bottom: 18px; }
     .notes { margin-top: 8px; }
     .dl .d1 { width: calc(60 * var(--u)); height: calc(60 * var(--u)); right: calc(-26 * var(--u)); top: 18px; }
-    .app-icon { width: calc(30 * var(--u)); right: calc(8 * var(--u)); top: calc(12 * var(--u)); }
+    /* the icon sits above the word, never on it */
+    .app-icon { width: 96px; min-width: 0; right: 24px; top: 0; }
+    .dl { padding-top: 130px; }
     .note-card { width: min(320px, 90%); }
   }
+  @media (max-width: 480px) { .mini .mini-island { min-width: 0; } .mini-island .ens-hint { display: none; } }   /* the island must fit a phone screen */
 </style>
 </head>
 <body>
@@ -364,7 +367,7 @@
       <div class="vig-art perms"><ul class="perm-list">
         <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.2-2h7l1.2 2h1.8A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg><span><b>Camera</b><small>Reads your head and hands. Frames are never saved or sent.</small></span><em>Needed</em></li>
         <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="7.6" r="1.4"/><path d="M6.5 10.4l5.5.9 5.5-.9M12 11.3v3.4M9.4 18l2.6-3.3 2.6 3.3"/></svg><span><b>Accessibility</b><small>Presses Claude's own dictation, Send and scroll controls.</small></span><em>Needed</em></li>
-        <li class="no"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M4 4l16 16"/></svg><span><b><s>Microphone</s></b><small>Not needed: Claude does the listening.</small></span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg><span><b>Microphone</b><small>Only for the live sound bars. Claude does the listening.</small></span><em>Optional</em></li>
       </ul></div>
       <h3>Minimal permissions</h3>
       <p>Dictation uses Claude's own microphone; Ensemble asks only for Camera and Accessibility, plus an optional Microphone permission that draws the live sound bars and records nothing.</p>
@@ -560,20 +563,19 @@
   async function counts() {
     const out = $('counts'); if (!out) return;
     const got = { downloads: '', stars: '' };
-    // With no stars yet (or when GitHub does not answer) the line invites the first star; any real count, even 1, is shown.
+    // Only a real answer of no stars invites the first one: when GitHub does not answer, the line claims nothing about stars.
     const paint = () => {
-      const parts = [got.downloads && `${got.downloads} downloads`, got.stars ? `${got.stars} ${got.stars === '1' ? 'star' : 'stars'}` : 'be the first to \u2605 star it'].filter(Boolean);
+      const parts = [got.downloads && `${got.downloads} downloads`, got.stars].filter(Boolean);
       const text = parts.join(' · ');
-      out.textContent = text.charAt(0).toUpperCase() + text.slice(1); out.hidden = false;
+      out.textContent = text.charAt(0).toUpperCase() + text.slice(1); out.hidden = !text;
     };
-    paint();
     await Promise.all([
       (async () => {
         try {
           const r = await fetch('https://api.github.com/repos/oficiallyAkshay/ensemble', { ...GH, headers: { Accept: 'application/vnd.github+json' } });
           if (!r.ok) return;
           const n = (await r.json()).stargazers_count;
-          if (Number.isInteger(n) && n >= 1) { got.stars = fmt(n); paint(); }
+          if (Number.isInteger(n)) { got.stars = n >= 1 ? `${fmt(n)} ${n === 1 ? 'star' : 'stars'}` : 'be the first to ★ star it'; paint(); }
         } catch { /* leave the stars out */ }
       })(),
       (async () => {

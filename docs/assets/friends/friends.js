@@ -27,7 +27,7 @@ if (!root || !items.length) {
     el.className = 'imsg'; el.tabIndex = 0; el.setAttribute('role', 'group'); el.setAttribute('aria-label', `${m.from}: ${m.text}`);
     el.innerHTML = `<span class="avatar">${PERSON}<span class="badge">${APP_ICON}</span></span><div><div class="top"><span class="from">${esc(m.from)}</span><time>${esc(m.time || 'now')}</time></div><p class="body">${esc(m.text)}</p></div>`;
     table.append(el);
-    const base = (rnd() - 0.5) * 16;
+    const base = (rnd() - 0.5) * 6;   // a small turn: a larger one swings a corner over the next tile's text
     return { el, x: 0, y: 0, vx: 0, vy: 0, rot: base, base, vr: 0, w: 0, h: 0, held: null, z: i + 1 };
   });
 
@@ -42,15 +42,15 @@ if (!root || !items.length) {
   const clampY = (t, y) => Math.min(Math.max(y, minY()), maxY(t));
   const paint = (t) => { t.el.style.transform = `translate3d(${t.x.toFixed(1)}px, ${t.y.toFixed(1)}px, 0) rotate(${t.rot.toFixed(2)}deg)`; t.el.style.zIndex = t.z; };
 
-  /** Scatter the tiles across the table in loose rows. On a narrow table they overlap more, like a pile. */
+  /** Scatter the tiles across the table in loose rows, with no tile over another's text until one is moved. */
   function layout() {
     const W = table.clientWidth;
     for (const t of tiles) { t.w = t.el.offsetWidth; t.h = t.el.offsetHeight; }
     const cols = Math.max(1, Math.floor(W / (tiles[0].w * 0.92)));
     const rows = Math.ceil(tiles.length / cols);
-    // each row is as tall as its tallest tile (a little overlapped), so a long text never lands on the row below it
+    // each row is as tall as its tallest tile plus the jitter, so a text never lands under the row below it
     const rowTop = [0];
-    for (let r = 0; r < rows; r++) rowTop.push(rowTop[r] + Math.max(...tiles.slice(r * cols, r * cols + cols).map((t) => t.h)) * 0.9);
+    for (let r = 0; r < rows; r++) rowTop.push(rowTop[r] + Math.max(...tiles.slice(r * cols, r * cols + cols).map((t) => t.h)) + 28);
     table.style.height = `${Math.max(Math.round(rowTop[rows] + 70), W < 560 ? 0 : 520)}px`;
     const H = table.clientHeight, cellW = (W - tiles[0].w) / Math.max(cols - 1, 1), top = Math.max((H - rowTop[rows]) / 2, 8);
     seed = 7;

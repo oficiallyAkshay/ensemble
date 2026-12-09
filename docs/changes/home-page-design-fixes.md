@@ -1,0 +1,1 @@
+The website fits a phone screen without overlaps: the app icon, the permissions card, the dictation banner and the friends messages no longer cover or cut text; Microphone shows as optional; the star count says nothing when GitHub does not answer; and the Stands down card shows one status label at a time.

@@ -618,8 +618,8 @@ async function lettersStars() {
     ['12 stars, 4 downloads and big versioned counts', 12, FEW, /^12 stars$/],
     ['12 stars, releases without assets', 12, [{}], /^12 stars$/],
     ['0 stars, no releases', 0, 'missing', /^Be the first to ★ star it$/],
-    ['stars fail, 1,342 downloads', 'fail', RELEASES, /^1,342 downloads · be the first to ★ star it$/],
-    ['stars rate limit, releases fail', 'limit', 'fail', /^Be the first to ★ star it$/],
+    ['stars fail, 1,342 downloads', 'fail', RELEASES, /^1,342 downloads$/],
+    ['stars rate limit, releases fail', 'limit', 'fail', /^$/],
     ['12 stars, releases rate limited', 12, 'limit', /^12 stars$/],
     ['12 stars, releases are not a list', 12, { message: 'oops' }, /^12 stars$/],
   ]) {
