@@ -135,7 +135,7 @@ These are not style preferences. A pull request that breaks one will not be merg
    No emojis in commits, code, comments or docs. Do not amend or force-push a branch someone has reviewed.
 6. Open a pull request against `main`. `gate` must pass: it waits for `ci` (build and the repository's own checks on a macOS runner), `hygiene`
    (zizmor, pinact, secrets scan, private-notes scan), `website-tests`, `coverage` (the tests, every changed line in `Sources/EnsembleCore` covered, and total
-   coverage not below `.github/coverage-baseline.json`), `periphery` (no unused declarations in EnsembleCore) and `script-tests` (the usage triage script's tests). A pull request that changes dictation, sending or the Accessibility bridge
+   coverage not below `.github/coverage-baseline.json`, then a Periphery scan of that test build: no unused declarations in EnsembleCore) and `script-tests` (the usage triage script's tests). A pull request that changes dictation, sending or the Accessibility bridge
    gets a manual check on a real Mac with Claude desktop; say what you ran.
 7. The maintainer merges once the checks pass.
 
@@ -156,7 +156,7 @@ SwiftPM package with two targets plus a separate benchmark package.
 | `Tools/PerfBench` | Separate package of camera-free micro-benchmarks (synthetic frames and head paths). |
 | `scripts/` | Build, check, release and usage-report scripts; a selection: `appcast.sh`, `bundle.sh`, `check-network.sh`, `check-size.sh`, `check-test-traps.sh`, `check-update-signature.sh`, `dev-install.sh`, `dev-update.sh`, `dmg-settings.py`, `make-dmg-background.swift`, `make-hero.mjs`, `make-icon.swift`, `pack-web.swift`, `release.sh`, `render-hero-hands.mjs`, `ship-release.sh`. |
 | `docs/` | Guides and references: [setup](../docs/setup.md), [gestures](../docs/gestures.md), [website review](../docs/website-review.md), [safety](../docs/safety.md), [telemetry](../docs/telemetry.md), [workflows](../docs/workflows.md), [performance](../docs/performance.md), [gotchas](../docs/gotchas.md), [RELEASING.md](../docs/RELEASING.md) and the [changelog](../docs/CHANGELOG.md). |
-| `.github/workflows` | `ci.yml` (build, test, workflow and secrets checks, coverage, dead code, and the `gate` job), `auto-release.yml` (releases after every merge that changes app logic, with the signing secrets in the `release` environment). A release is `scripts/ship-release.sh`, run by `auto-release.yml`, the only automatic release path, as [RELEASING.md](../docs/RELEASING.md) describes. |
+| `.github/workflows` | `ci.yml` (build, test, workflow and secrets checks, coverage with the dead-code scan, and the `gate` job; the two macOS jobs cache the Swift package checkouts, keyed on `Package.resolved`), `auto-release.yml` (releases after every merge that changes app logic, with the signing secrets in the `release` environment). A release is `scripts/ship-release.sh`, run by `auto-release.yml`, the only automatic release path, as [RELEASING.md](../docs/RELEASING.md) describes. |
 
 ### How the pieces fit
 
