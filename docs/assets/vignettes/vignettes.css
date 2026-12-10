@@ -102,6 +102,12 @@
   @keyframes v-on-away { 0%, 24% { opacity: 0; } 36%, 80% { opacity: 1; } 94%, 100% { opacity: 0; } }
   @keyframes v-off-away { 0%, 24% { opacity: 1; } 36%, 80% { opacity: 0; } 94%, 100% { opacity: 1; } }
 
+  /* 4: one status label is gone before the other shows, so the two never print over each other */
+  .s-on { animation-name: v-label-on; }
+  .s-no { animation-name: v-label-no; }
+  @keyframes v-label-on { 0%, 28% { opacity: 1; } 30%, 87% { opacity: 0; } 89%, 100% { opacity: 1; } }
+  @keyframes v-label-no { 0%, 30% { opacity: 0; } 32%, 85% { opacity: 1; } 87%, 100% { opacity: 0; } }
+
   /* 2: the dictated words keep arriving in the focused window while the edge warns */
   .g-cover { animation-name: v-words-a; }
   @keyframes v-words-a { 0%, 3% { scale: 1 1; animation-timing-function: steps(4, end); } 60%, 96% { scale: 0 1; } 100% { scale: 1 1; } }
@@ -138,6 +144,7 @@
 
 /* 6: the permissions, as the first-run tour lists them; static, so it never moves */
 .perms { display: grid; align-content: center; padding: clamp(14px, 3vw, 28px); }
+.vig-art.perms { aspect-ratio: auto; }   /* the list sets the height, so no row is cut */
 .perm-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .perm-list li { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: #fff; border-radius: 14px; box-shadow: 0 0 0 1px rgba(10, 10, 10, 0.08); }
 .perm-list svg { flex: none; width: 28px; height: 28px; fill: none; stroke: #262626; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
@@ -145,11 +152,7 @@
 .perm-list b { font: 600 17px/1.2 var(--e-display); letter-spacing: -0.02em; }
 .perm-list small { font-size: 14px; line-height: 1.4; color: #404040; }
 .perm-list em { flex: none; font: 600 14px var(--e-display); font-style: normal; color: #262626; }
-.perm-list .no svg { stroke: #8a8a84; }
-.perm-list .no b, .perm-list .no small { color: #5c5c58; }
-.perm-list .no s { text-decoration-thickness: 2px; }
 
 @media (max-width: 700px) {
   .vig-grid { grid-template-columns: minmax(0, 1fr); }
-  .perms { aspect-ratio: auto; }
 }
