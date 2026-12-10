@@ -32,7 +32,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y xvfb dbus-x11 at-spi2-core imagemagick libgbm1 libasound2t64 libnss3 libgtk-3-0t64
           npm ci --prefix scripts/window-tree --no-audit --no-fund
-          pip install -r scripts/window-tree/requirements.txt
+          pip install --require-hashes -r scripts/window-tree/requirements.txt
           mkdir out
       - name: Read the window tree
         run: bash scripts/window-tree/linux-run.sh out 2>&1 | tee out/tree.txt
@@ -64,7 +64,7 @@ jobs:
       - name: Install tools
         run: |
           npm ci --prefix scripts/window-tree --no-audit --no-fund
-          pip install -r scripts/window-tree/requirements.txt
+          pip install --require-hashes -r scripts/window-tree/requirements.txt
           mkdir out
       - name: Read the window tree
         env:
@@ -99,7 +99,7 @@ jobs:
       - name: Install tools
         run: |
           npm ci --prefix scripts/window-tree --no-audit --no-fund
-          pip install -r scripts/window-tree/requirements.txt
+          pip install --require-hashes -r scripts/window-tree/requirements.txt
           mkdir out
       - name: Read the window tree
         env:
