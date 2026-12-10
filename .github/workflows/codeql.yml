@@ -1,32 +1,73 @@
-# CodeQL static analysis of the Swift sources, on pushes to main that change what `swift build` compiles, and once a week. Swift needs a real build
-# to be analysed, so the build mode is manual and the build step is the same `swift build` the repository uses. Results
-# appear under Security, Code scanning. This needs the repository's CodeQL default setup to stay off, or GitHub
+# CodeQL static analysis of the Swift sources, the JavaScript (the face tracker page and the website) and the Python
+# scripts, on pushes to main that change the analysed code, and once a week. Swift needs a real build to be analysed,
+# so its build mode is manual and the build step is the same `swift build` the repository uses. JavaScript and Python
+# need no build (build mode none) and take a few minutes on Linux, so they also run on pull requests that change them.
+# Results appear under Security, Code scanning. This needs the repository's CodeQL default setup to stay off, or GitHub
 # reports a conflict.
 name: codeql
 
 on:
-  # A full macOS build takes about 20 minutes, so pull requests do not run it: a change is analysed once it reaches main.
-  # A push that cannot change the analysed code (website, docs, scripts, tests) skips it. CodeQL is not a required
-  # check, and the weekly run still covers main.
+  # A full macOS build takes about 20 minutes, so pull requests do not run the Swift job, and a push to main runs it
+  # only when it changes what `swift build` compiles (the `changes` job). CodeQL is not a required check, and the
+  # weekly run still covers main.
   push:
     branches: [main]
     paths:
       - "Sources/**"
       - "Package.swift"
       - "Package.resolved"
+      - "docs/**"
+      - "scripts/**"
+      - "Assets/*.html"
+      - ".github/*.py"
+      - ".github/workflows/codeql.yml"
+  pull_request:
+    paths:
+      - "**.js"
+      - "**.mjs"
+      - "**.cjs"
+      - "**.html"
+      - "**.py"
       - ".github/workflows/codeql.yml"
   schedule:
     - cron: "17 5 * * 1"
 
 permissions: {}
 
-# Each run analyses one commit of main, so runs key on the commit and none cancels another.
+# Each run analyses one commit, so runs key on the commit and none cancels another.
 concurrency:
-  group: codeql-${{ github.sha }}
+  group: codeql-${{ github.event_name }}-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
-  analyze:
+  # On a push, says whether the push changed what `swift build` compiles. The weekly run always analyses Swift.
+  changes:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      swift: ${{ steps.diff.outputs.swift }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: diff
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then base="$BEFORE"; else base="HEAD~1"; fi
+          if git diff --name-only "$base" HEAD | grep -qE '^(Sources/|Package\.swift$|Package\.resolved$|\.github/workflows/codeql\.yml$)'; then
+            echo "swift=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "swift=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  swift:
+    needs: changes
+    if: always() && (github.event_name == 'schedule' || needs.changes.outputs.swift == 'true')
     # Liquid Glass (GlassStyle.swift) needs the macOS 26 SDK, so the runner image must carry Xcode 26.
     runs-on: macos-26
     timeout-minutes: 60
@@ -54,3 +95,29 @@ jobs:
         uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: /language:swift
+
+  scripts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, python]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+
+      - name: Analyze
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          category: /language:${{ matrix.language }}
