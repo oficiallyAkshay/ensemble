@@ -3,6 +3,36 @@
     <channel>
         <title>Ensemble</title>
         <item>
+            <title>0.2.62</title>
+            <pubDate>Fri, 11 Dec 2026 02:12:31 +0000</pubDate>
+            <sparkle:phasedRolloutInterval>86400</sparkle:phasedRolloutInterval>
+            <sparkle:version>649</sparkle:version>
+            <sparkle:shortVersionString>0.2.62</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.2</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description sparkle:format="markdown"><![CDATA[Changes since v0.2.61:
+
+- Merge the picked app tour hand camera fix into ensemble main (#332)
+- The website fits a phone screen without overlaps: the app icon, the permissions card, the dictation banner and the friends messages no longer cover or cut text; Microphone shows as optional; the star count says nothing when GitHub does not answer; and the Stands down card shows one status label at a time.
+- Scan JavaScript and Python with CodeQL and require hashes on the window-tree pip installs (#331)
+- Update the CI docs for the Periphery scan in the coverage job (#329)
+- Cache Swift packages on the macOS CI jobs and run the unused-code scan on the coverage build (#328)
+- Run CodeQL only on pushes to main and in the weekly run (#327)
+- The keyboard drawing letters on the website are 12 px or more on a phone (#322)
+- The live demo's guide panel says the demo did not start when its script fails to load (#321)
+]]></description>
+            <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.62/Ensemble-0.2.62.dmg" length="6448022" type="application/octet-stream" sparkle:edSignature="wmRE1jpcXVdqF3Jxf7lA3MvGkZzHy5rnM7GXmwn7Knd9ROEhb+I2QV8xX3L8erfvpsZEXcPSXy+SMj2CVk0QCQ=="/>
+            <sparkle:deltas>
+                <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.62/Ensemble649-641.delta" sparkle:deltaFrom="641" length="6426" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="468432" sparkle:deltaFromSparkleLocales="Base" sparkle:edSignature="QeRogAQcPP7OHciWeCgxQ+/HFvpllHCZ0V4Y2jYkhpgcJxWMQ2KAM98Iut+Z2e81v66vXaXXFnI5oBUWwbUABw=="/>
+            </sparkle:deltas>
+            <whatsNew>sparkles | Merge the picked app tour hand | Merge the picked app tour hand camera fix into ensemble main
+wand.and.stars | Deep review a private repository site: | Deep review a private repository site: real before and after pictures for your pick
+hand.raised | Scan JavaScript and Python with CodeQL | Scan JavaScript and Python with CodeQL and require hashes on the window-tree pip installs
+gearshape | Update the CI docs for the | Update the CI docs for the Periphery scan in the coverage job
+bolt | Cache Swift packages on the macOS | Cache Swift packages on the macOS CI jobs and run the unused-code scan on the coverage build
+</whatsNew>
+        </item>
+        <item>
             <title>0.2.61</title>
             <pubDate>Sat, 05 Dec 2026 11:36:33 +0000</pubDate>
             <sparkle:phasedRolloutInterval>86400</sparkle:phasedRolloutInterval>
@@ -10,12 +40,7 @@
             <sparkle:shortVersionString>0.2.61</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.2</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Changes since v0.2.60:
-
-- Ensemble now restarts itself to use an Accessibility permission that was granted while it was switched off.
-- The website's note about the unsigned app now describes the app only, and a microphone test uses a generic iPhone label.
-]]></description>
-            <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.61/Ensemble-0.2.61.dmg" length="6448018" type="application/octet-stream" sparkle:edSignature="BHZmKlJ/ksYedlbdSecohJPjJF33rrHX7bseoLD7Qlz8XBEWcZ7dTsPW6p89oHWrxphe4sWo7AsPObiCZartCA=="/>
+            <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.62/Ensemble-0.2.61.dmg" length="6448018" type="application/octet-stream" sparkle:edSignature="BHZmKlJ/ksYedlbdSecohJPjJF33rrHX7bseoLD7Qlz8XBEWcZ7dTsPW6p89oHWrxphe4sWo7AsPObiCZartCA=="/>
             <sparkle:deltas>
                 <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.61/Ensemble641-639.delta" sparkle:deltaFrom="639" length="74410" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="468432" sparkle:deltaFromSparkleLocales="Base" sparkle:edSignature="AIP1GzAO1q+5VCI5GF7raCXje3n2O2ritpZnhOfZolGW2NkQI98Pg6M7OxlZcmQoNmM0ctkMgUE4EclEtRIpBw=="/>
             </sparkle:deltas>
@@ -39,25 +64,6 @@ checkmark.circle | Fixes and polish | Smaller fixes and behind-the-scenes improv
             <whatsNew>sparkles | One stand-down step now also stops | One stand-down step now also stops a running pane resize
 wand.and.stars | The usage analysis reads the app's | The usage analysis reads the app's report names from one file a test keeps equal to the app
 hand.raised | Contributor guides describe the nose dot | Contributor guides describe the nose dot blur view and the one camera detector
-</whatsNew>
-        </item>
-        <item>
-            <title>0.2.59</title>
-            <pubDate>Sat, 05 Dec 2026 08:11:50 +0000</pubDate>
-            <sparkle:phasedRolloutInterval>86400</sparkle:phasedRolloutInterval>
-            <sparkle:version>636</sparkle:version>
-            <sparkle:shortVersionString>0.2.59</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.2</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.60/Ensemble-0.2.59.dmg" length="6448230" type="application/octet-stream" sparkle:edSignature="TaD5Yy+x3i9ccATrjBBXtd3xIPmUbf5EflqEJkjznTS1Mj2qq4FSkHZIT5trvL8HgBvnUncYQ3fPcy7HIwRCAA=="/>
-            <sparkle:deltas>
-                <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.59/Ensemble636-625.delta" sparkle:deltaFrom="625" length="167450" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="468432" sparkle:deltaFromSparkleLocales="Base" sparkle:edSignature="C91s3OpuU3Pi6EpP7Pq7jic/muab2ifffvU/F6DTae9gTZaNovmxJOFASGN+dz/YRa7QNTuNAUquNUzLd/yaBg=="/>
-            </sparkle:deltas>
-            <whatsNew>sparkles | Switch the camera off while Claude | Switch the camera off while Claude desktop is closed
-wand.and.stars | A test fails if the 10-second | A test fails if the 10-second no-face dictation stop changes
-hand.raised | A test pins the 3-second unreadable-microphone | A test pins the 3-second unreadable-microphone alarm limit
-gearshape | A test pins the 0.3-second draft | A test pins the 0.3-second draft quiet time to the safety page
-bolt | Development builds get the hardened runtime; | Development builds get the hardened runtime; release signing stays as it was
 </whatsNew>
         </item>
     </channel>
