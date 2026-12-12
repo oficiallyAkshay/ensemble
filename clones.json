@@ -1,0 +1,18 @@
+{
+  "badge": "1,112 (7d) \u2022 10.5k (all-time)",
+  "last7": 1112,
+  "last7_short": "1,112",
+  "metric": "clones",
+  "repo": "oficiallyAkshay/ensemble",
+  "schema": 1,
+  "since": "2026-10-01",
+  "total": 10526,
+  "total_short": "10.5k",
+  "updated": "2026-12-12",
+  "window": {
+    "count": 2259,
+    "days": 14,
+    "uniques": 236
+  },
+  "window_short": "2,259"
+}
