@@ -155,6 +155,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: python3 .github/private-notes-check.py
 
+      # Refuses new commits that add a key, contact detail, message export, notes file or database. General rules only:
+      # it takes no private list, hash or secret. It reads the history fetched above.
+      - name: Spillproof
+        if: ${{ !cancelled() }}
+        uses: oficiallyAkshay/spillproof@f111f517e6447d79d2fe1494180a2c7cb52fae0e # v0.2.0
+
       - name: Secrets scan
         if: ${{ !cancelled() }}
         uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
