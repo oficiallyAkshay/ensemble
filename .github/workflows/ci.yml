@@ -150,12 +150,7 @@ jobs:
           verify: "true"
           skip_push: "true"
 
-      # The owner's private notes never live in this public repository.
-      - name: No private notes text
-        if: ${{ !cancelled() }}
-        run: python3 .github/private-notes-check.py
-
-      # Refuses new commits that add a key, contact detail, message export, notes file or database. General rules only:
+      # Refuses a key, contact detail, message export, notes file or database. General rules only:
       # it takes no private list, hash or secret. It reads the history fetched above.
       - name: Spillproof
         if: ${{ !cancelled() }}

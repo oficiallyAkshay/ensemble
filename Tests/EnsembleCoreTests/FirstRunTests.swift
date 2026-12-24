@@ -22,21 +22,21 @@ import Testing
     }
 
     @Test func temporaryLocations() {
-        let home = "/Users/sam"
+        let home = "/home-dir/user"
         #expect(InstallLocation.isTemporary(bundlePath: "/private/var/folders/ab/T/AppTranslocation/1234/d/Ensemble.app", home: home))
         #expect(InstallLocation.isTemporary(bundlePath: "/Volumes/Ensemble/Ensemble.app", home: home))
-        #expect(InstallLocation.isTemporary(bundlePath: "/Users/sam/Downloads/Ensemble.app", home: home))
-        #expect(InstallLocation.isTemporary(bundlePath: "/Users/sam/Downloads/Ensemble 1/Ensemble.app", home: home))
+        #expect(InstallLocation.isTemporary(bundlePath: "/home-dir/user/Downloads/Ensemble.app", home: home))
+        #expect(InstallLocation.isTemporary(bundlePath: "/home-dir/user/Downloads/Ensemble 1/Ensemble.app", home: home))
     }
 
     @Test func settledLocations() {
-        let home = "/Users/sam"
+        let home = "/home-dir/user"
         #expect(!InstallLocation.isTemporary(bundlePath: "/Applications/Ensemble.app", home: home))
-        #expect(!InstallLocation.isTemporary(bundlePath: "/Users/sam/Applications/Ensemble.app", home: home))
-        #expect(!InstallLocation.isTemporary(bundlePath: "/Users/sam/Desktop/Ensemble.app", home: home))
-        #expect(!InstallLocation.isTemporary(bundlePath: "/Users/sam/Downloadsx/Ensemble.app", home: home))
+        #expect(!InstallLocation.isTemporary(bundlePath: "/home-dir/user/Applications/Ensemble.app", home: home))
+        #expect(!InstallLocation.isTemporary(bundlePath: "/home-dir/user/Desktop/Ensemble.app", home: home))
+        #expect(!InstallLocation.isTemporary(bundlePath: "/home-dir/user/Downloadsx/Ensemble.app", home: home))
         // A SwiftPM debug build is never offered a move.
-        #expect(!InstallLocation.isTemporary(bundlePath: "/Users/sam/Downloads/repo/.build/debug", home: home))
-        #expect(!InstallLocation.isTemporary(bundlePath: "/Users/sam/Downloads/repo/.build/arm64/Ensemble.app", home: home))
+        #expect(!InstallLocation.isTemporary(bundlePath: "/home-dir/user/Downloads/repo/.build/debug", home: home))
+        #expect(!InstallLocation.isTemporary(bundlePath: "/home-dir/user/Downloads/repo/.build/arm64/Ensemble.app", home: home))
     }
 }

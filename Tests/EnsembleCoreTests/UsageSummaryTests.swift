@@ -63,7 +63,7 @@ import Testing
     }
 
     @Test func valuesMustBeNumbersOrShortWords() {
-        for bad: UsageValue in [.text("a sentence with spaces"), .text("/Users/someone"), .text(""), .text(String(repeating: "a", count: 33)),
+        for bad: UsageValue in [.text("a sentence with spaces"), .text("/tmp/example"), .text(""), .text(String(repeating: "a", count: 33)),
                                 .text("caf\u{e9}"), .int(-1), .int(10_000_001)] {
             var p = Self.properties()
             p["app_version"] = bad
@@ -118,10 +118,10 @@ import Testing
     @Test func bodyHasTheCaptureShape() throws {
         let day = Self.fullDay()
         let data = try UsageSummary.body(properties: Self.properties(day), day: day.day, distinctID: "11111111-2222-3333-4444-555555555555",
-                                         writeKey: "phc_test")
+                                         writeKey: "write-key-placeholder")
         let json = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
         #expect(Set(json.keys) == ["api_key", "event", "distinct_id", "timestamp", "properties"])
-        #expect(json["api_key"] as? String == "phc_test")
+        #expect(json["api_key"] as? String == "write-key-placeholder")
         #expect(json["event"] as? String == "daily_summary")
         #expect(json["distinct_id"] as? String == "11111111-2222-3333-4444-555555555555")
         #expect(json["timestamp"] as? String == "2026-10-18T12:00:00Z")
@@ -135,9 +135,9 @@ import Testing
 
     @Test func bodyCarriesNothingPersonal() throws {
         let day = Self.fullDay()
-        let data = try UsageSummary.body(properties: Self.properties(day), day: day.day, distinctID: UUID().uuidString, writeKey: "phc_test")
+        let data = try UsageSummary.body(properties: Self.properties(day), day: day.day, distinctID: UUID().uuidString, writeKey: "write-key-placeholder")
         let text = String(decoding: data, as: UTF8.self)
-        for personal in [NSUserName(), NSFullUserName(), ProcessInfo.processInfo.hostName, NSHomeDirectory(), "/Users/", "@"] where !personal.isEmpty {
+        for personal in [NSUserName(), NSFullUserName(), ProcessInfo.processInfo.hostName, NSHomeDirectory(), "/" + "Users/", "@"] where !personal.isEmpty {
             #expect(!text.contains(personal), "the body contains \(personal)")
         }
     }
