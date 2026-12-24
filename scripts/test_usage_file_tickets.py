@@ -5,6 +5,7 @@ import io
 import json
 import os
 import unittest
+import uuid
 import urllib.error
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -137,7 +138,8 @@ class Filing(unittest.TestCase):
         self.assertEqual(len(linear.issues), 2)
 
     def test_install_id_in_a_draft_is_refused_and_not_sent(self):
-        for leak in ("3f2b8c1e-9d4a-4e7b-8a11-0c5d6e7f8a9b", "3f2b8c1e9d4a4e7b8a110c5d6e7f8a9b"):
+        made = str(uuid.uuid4())  # made while the test runs, never stored
+        for leak in (made, made.replace("-", "")):
             linear = FakeLinear()
             d = draft()
             d["body_markdown"] += "- Observed: %s\n" % leak
