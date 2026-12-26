@@ -189,7 +189,7 @@ struct HeadPositionTracker {
     private var fx = OneEuroFilter(minCutoff: 1.0, beta: 0.3, dCutoff: 1)
     private var fy = OneEuroFilter(minCutoff: 1.0, beta: 0.3, dCutoff: 1)
     private var fz = OneEuroFilter(minCutoff: 1.0, beta: 0.3, dCutoff: 1)
-    private var lastRaw: HeadPosition?
+    private var priorRaw: HeadPosition?
     private var lastT = -Double.infinity
     private var smoothed: HeadPosition?
     private var rejects = 0
@@ -201,14 +201,14 @@ struct HeadPositionTracker {
 
     mutating func reset() {
         fx.reset(); fy.reset(); fz.reset()
-        lastRaw = nil; smoothed = nil; rejects = 0; lastT = -.infinity
+        priorRaw = nil; smoothed = nil; rejects = 0; lastT = -.infinity
     }
 
     /// The smoothed position to use for this reading, or nil when there is none worth using.
     mutating func update(_ position: HeadPosition?, at t: Double) -> HeadPosition? {
         guard t.isFinite else { return smoothed }
         guard let position, Self.isPlausible(position) else { return t - lastT <= Self.maxGap ? smoothed : nil }
-        if let prev = lastRaw, t - lastT <= Self.maxGap {
+        if let prev = priorRaw, t - lastT <= Self.maxGap {
             let jump = ((position.x - prev.x) * (position.x - prev.x) + (position.y - prev.y) * (position.y - prev.y)
                         + (position.z - prev.z) * (position.z - prev.z)).squareRoot()
             if jump > Self.maxJump {
@@ -220,7 +220,7 @@ struct HeadPositionTracker {
             reset()
         }
         rejects = 0
-        lastRaw = position; lastT = t
+        priorRaw = position; lastT = t
         let out = HeadPosition(x: fx.filter(position.x, at: t), y: fy.filter(position.y, at: t), z: fz.filter(position.z, at: t))
         smoothed = out
         return out

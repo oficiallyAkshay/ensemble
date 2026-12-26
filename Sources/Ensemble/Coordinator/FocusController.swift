@@ -9,7 +9,7 @@ final class FocusController {
     private var tracker = FocusTracker()
     /// Front-window check cache: who owns the window under the nose, refreshed at most every 0.15 s.
     private var topOwner: (at: CGPoint, t: TimeInterval, pid: pid_t?)?
-    private var lastRaiseBlockLog: TimeInterval = 0
+    private var priorRaiseBlockedAt: TimeInterval = 0
     /// The session Ensemble last moved focus to.
     private var lastFocusedId: String?
     /// A look-away focus that was deferred by busy or typing.
@@ -171,7 +171,7 @@ final class FocusController {
         if userLeftClaude { tracker.clearCovered(); return }
         let typed = ClaudeBridge.secondsSinceTypingOrClick() < CoordinatorContext.inputQuiet
         if ctx.busy || typed {
-            if t - lastRaiseBlockLog > 5 { lastRaiseBlockLog = t; EnsembleLog.write("raise held back: \(ctx.busy ? "busy" : "typing or clicking")") }
+            if t - priorRaiseBlockedAt > 5 { priorRaiseBlockedAt = t; EnsembleLog.write("raise held back: \(ctx.busy ? "busy" : "typing or clicking")") }
             return
         }
         tracker.clearCovered()
