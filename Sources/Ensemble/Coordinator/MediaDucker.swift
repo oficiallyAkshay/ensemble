@@ -6,8 +6,8 @@ import CoreAudio
 /// this presses play/pause and checks the media stopped; when dictation ends it waits out Ensemble's stop cue and
 /// presses play again. Headphones and Bluetooth output are left alone: the microphone cannot hear them.
 ///
-/// Allowlist model (owner, 2026-10-15): the output volume is never touched, so Claude's sounds and Ensemble's cues
-/// always play at the owner's volume; only other apps' media is paused. Silencing other apps without the key would
+/// Allowlist model: the output volume is never touched, so Claude's sounds and Ensemble's cues
+/// always play at the user's volume; only other apps' media is paused. Silencing other apps without the key would
 /// need a CoreAudio process tap, which needs the System Audio Recording permission (docs/gotchas.md, 6).
 ///
 /// macOS 15.4 removed apps' access to which app is playing, so play/pause goes to whatever macOS treats as
