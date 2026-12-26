@@ -3,6 +3,28 @@
     <channel>
         <title>Ensemble</title>
         <item>
+            <title>0.2.64</title>
+            <pubDate>Sat, 26 Dec 2026 05:21:21 +0000</pubDate>
+            <sparkle:phasedRolloutInterval>86400</sparkle:phasedRolloutInterval>
+            <sparkle:version>654</sparkle:version>
+            <sparkle:shortVersionString>0.2.64</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.2</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description sparkle:format="markdown"><![CDATA[Changes since v0.2.63:
+
+- Build what OSS-6451 left undone: Bump the CI Spillproof pin to 0.3.0 (the pre-commit hook refuses the owner handle in the action path) [every-public-repository] (#341)
+- The files the latest Spillproof flagged no longer hold an owner remark, a personal address or a file name it reads as an address.
+]]></description>
+            <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.64/Ensemble-0.2.64.dmg" length="6447978" type="application/octet-stream" sparkle:edSignature="78ZxSoSQHoPaMUcgcAOr9s5dmqhHzNnBEmimycWppkBQgFmuIXMQFbDTUj24na02mwZ4DsxaDN0neXncHw7dDw=="/>
+            <sparkle:deltas>
+                <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.64/Ensemble654-652.delta" sparkle:deltaFrom="652" length="2718" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="468432" sparkle:deltaFromSparkleLocales="Base" sparkle:edSignature="p7gK/NQj5SBZuvI4APc4CmIh1F+9HJe1uV5v76PcuwJLXW0aLiAnTIwv4XaYCyaU7OKhcRwbJEswrxLNHo4PCA=="/>
+            </sparkle:deltas>
+            <whatsNew>sparkles | Build what OSS-6451 left undone: Bump | Build what OSS-6451 left undone: Bump the CI Spillproof pin to 0.3.0 (the pre-commit hook refuses the owner handle in the action path) [every-public-repository]
+wand.and.stars | Build what OSS-6441 left undone: ensemble: | Build what OSS-6441 left undone: ensemble: re-scan with the latest Spillproof and clear its current-file finds in its own pull request [every-public-repository]
+checkmark.circle | Fixes and polish | Smaller fixes and behind-the-scenes improvements.
+</whatsNew>
+        </item>
+        <item>
             <title>0.2.63</title>
             <pubDate>Sat, 26 Dec 2026 02:53:08 +0000</pubDate>
             <sparkle:phasedRolloutInterval>86400</sparkle:phasedRolloutInterval>
@@ -10,13 +32,7 @@
             <sparkle:shortVersionString>0.2.63</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.2</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Changes since v0.2.62:
-
-- Build what OSS-6162 left undone: Remove or rewrite current-file finds in ensemble [every-public-repository] (#339)
-- ensemble holds no fake private data and no leak tests of its own [every-public-repository] (#337)
-- ensemble: its required check runs Spillproof as one step [every-public-repository] (#336)
-]]></description>
-            <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.63/Ensemble-0.2.63.dmg" length="6448178" type="application/octet-stream" sparkle:edSignature="RocTA+Pp1lGymweA4sGKKZufFraTCc23mYCyNki7yN7kmTH1FMnautf6JDHLf+fx2gr4ovwAXPhbAKafMDPyAA=="/>
+            <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.64/Ensemble-0.2.63.dmg" length="6448178" type="application/octet-stream" sparkle:edSignature="RocTA+Pp1lGymweA4sGKKZufFraTCc23mYCyNki7yN7kmTH1FMnautf6JDHLf+fx2gr4ovwAXPhbAKafMDPyAA=="/>
             <sparkle:deltas>
                 <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.63/Ensemble652-649.delta" sparkle:deltaFrom="649" length="12694" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="468432" sparkle:deltaFromSparkleLocales="Base" sparkle:edSignature="nAT0xoY2rbPdF+AttYYaFn8Z5GKQngMbqZen1YH7EpHb+whYsihuJlQnJYIuPL/6G36yw3UsJL+udS/Jc/GqBQ=="/>
             </sparkle:deltas>
@@ -42,23 +58,6 @@ wand.and.stars | Deep review a private repository site: | Deep review a private 
 hand.raised | Scan JavaScript and Python with CodeQL | Scan JavaScript and Python with CodeQL and require hashes on the window-tree pip installs
 gearshape | Update the CI docs for the | Update the CI docs for the Periphery scan in the coverage job
 bolt | Cache Swift packages on the macOS | Cache Swift packages on the macOS CI jobs and run the unused-code scan on the coverage build
-</whatsNew>
-        </item>
-        <item>
-            <title>0.2.61</title>
-            <pubDate>Sat, 05 Dec 2026 11:36:33 +0000</pubDate>
-            <sparkle:phasedRolloutInterval>86400</sparkle:phasedRolloutInterval>
-            <sparkle:version>641</sparkle:version>
-            <sparkle:shortVersionString>0.2.61</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.2</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.62/Ensemble-0.2.61.dmg" length="6448018" type="application/octet-stream" sparkle:edSignature="BHZmKlJ/ksYedlbdSecohJPjJF33rrHX7bseoLD7Qlz8XBEWcZ7dTsPW6p89oHWrxphe4sWo7AsPObiCZartCA=="/>
-            <sparkle:deltas>
-                <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.61/Ensemble641-639.delta" sparkle:deltaFrom="639" length="74410" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="468432" sparkle:deltaFromSparkleLocales="Base" sparkle:edSignature="AIP1GzAO1q+5VCI5GF7raCXje3n2O2ritpZnhOfZolGW2NkQI98Pg6M7OxlZcmQoNmM0ctkMgUE4EclEtRIpBw=="/>
-            </sparkle:deltas>
-            <whatsNew>sparkles | Ensemble restarts itself after an Accessibility | Ensemble restarts itself after an Accessibility grant made while it was off
-wand.and.stars | The website's unsigned-app note and a | The website's unsigned-app note and a microphone test label are impersonal
-checkmark.circle | Fixes and polish | Smaller fixes and behind-the-scenes improvements.
 </whatsNew>
         </item>
     </channel>
