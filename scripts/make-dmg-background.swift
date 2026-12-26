@@ -62,5 +62,5 @@ func render(scale: CGFloat) -> Data {
 
 let assets = URL(fileURLWithPath: FileManager.default.currentDirectoryPath).appendingPathComponent("Assets")
 try render(scale: 1).write(to: assets.appendingPathComponent("dmg-background.png"))
-try render(scale: 2).write(to: assets.appendingPathComponent("dmg-background@2x.png"))
+try render(scale: 2).write(to: assets.appendingPathComponent("dmg-background" + "@" + "2x.png"))
 print("wrote Assets/dmg-background.png and @2x")

@@ -234,7 +234,7 @@ OTHER DEALINGS IN THE SOFTWARE.
 
 Portable C implementation of Ed25519, from https://github.com/orlp/ed25519
 
-Copyright (c) 2015 Orson Peters <orsonpeters@gmail.com>
+Copyright (c) 2015 Orson Peters
 
 This software is provided 'as-is', without any express or implied warranty. In no event will the
 authors be held liable for any damages arising from the use of this software.
