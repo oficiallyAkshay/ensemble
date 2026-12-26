@@ -8,7 +8,7 @@ const finite = Number.isFinite;
 export class OneEuroFilter {
   constructor(minCutoff = 0.6, beta = 3, dCutoff = 1) {
     this.minCutoff = minCutoff; this.beta = beta; this.dCutoff = dCutoff;
-    this.lastT = null; this.lastRaw = 0; this.lastFiltered = 0; this.lastDerivative = 0;
+    this.lastT = null; this.priorRaw = 0; this.lastFiltered = 0; this.lastDerivative = 0;
   }
 
   reset() { this.lastT = null; }
@@ -16,16 +16,16 @@ export class OneEuroFilter {
   filter(x, t) {
     if (!finite(x) || !finite(t)) return this.lastFiltered;
     if (this.lastT === null) {
-      this.lastT = t; this.lastRaw = x; this.lastFiltered = x; this.lastDerivative = 0;
+      this.lastT = t; this.priorRaw = x; this.lastFiltered = x; this.lastDerivative = 0;
       return x;
     }
     if (!(t > this.lastT)) return this.lastFiltered;
     const dt = t - this.lastT;
-    const rawDerivative = (x - this.lastRaw) / dt;
+    const rawDerivative = (x - this.priorRaw) / dt;
     const derivative = this.lastDerivative + OneEuroFilter.alpha(this.dCutoff, dt) * (rawDerivative - this.lastDerivative);
     const cutoff = this.minCutoff + this.beta * Math.abs(derivative);
     const filtered = this.lastFiltered + OneEuroFilter.alpha(cutoff, dt) * (x - this.lastFiltered);
-    this.lastT = t; this.lastRaw = x; this.lastFiltered = filtered; this.lastDerivative = derivative;
+    this.lastT = t; this.priorRaw = x; this.lastFiltered = filtered; this.lastDerivative = derivative;
     return filtered;
   }
 

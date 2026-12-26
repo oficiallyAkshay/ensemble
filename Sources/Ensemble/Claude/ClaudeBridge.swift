@@ -496,7 +496,7 @@ final class ClaudeBridge: AgentAdapter, @unchecked Sendable {
         let found = ownParts(under: me.path, from: lowest, deadline: deadline)
         let ancestors = ks.map { k -> PaneAncestor in
             PaneAncestor(frame: AX.frame(me.path[k]) ?? .zero,
-                         hasHeader: found.header >= k, hasTranscript: found.transcript >= k,
+                         hasHeader: found.header >= k, hasConversation: found.transcript >= k,
                          hasComposer: found.composer >= k, hasSidebar: found.sidebar >= k,
                          otherMics: mics.filter { $0.path.count > k && CFEqual($0.path[k], me.path[k]) }.count - 1)
         }

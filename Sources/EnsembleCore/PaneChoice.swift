@@ -11,25 +11,25 @@ public struct PaneAncestor: Equatable, Sendable {
     public var frame: CGRect
     /// The session's own title button (its description ends in ", rename session").
     public var hasHeader: Bool
-    public var hasTranscript: Bool
+    public var hasConversation: Bool
     public var hasComposer: Bool
     /// The left navigation group, which also carries the window's top bar buttons.
     public var hasSidebar: Bool
     /// Dictation checkboxes of other sessions inside this ancestor.
     public var otherMics: Int
 
-    public init(frame: CGRect, hasHeader: Bool, hasTranscript: Bool, hasComposer: Bool,
+    public init(frame: CGRect, hasHeader: Bool, hasConversation: Bool, hasComposer: Bool,
                 hasSidebar: Bool = false, otherMics: Int = 0) {
         self.frame = frame
         self.hasHeader = hasHeader
-        self.hasTranscript = hasTranscript
+        self.hasConversation = hasConversation
         self.hasComposer = hasComposer
         self.hasSidebar = hasSidebar
         self.otherMics = otherMics
     }
 
     /// Everything a session consists of, and nothing of the window around it.
-    var isWholeSessionOnly: Bool { hasHeader && hasTranscript && hasComposer && !hasSidebar }
+    var isWholeSessionOnly: Bool { hasHeader && hasConversation && hasComposer && !hasSidebar }
 }
 
 /// Which ancestor of the dictation checkbox is the session's pane. The pane frame drives the highlight,

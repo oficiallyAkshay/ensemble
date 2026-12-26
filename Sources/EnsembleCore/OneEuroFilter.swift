@@ -8,7 +8,7 @@ public struct OneEuroFilter {
     public var dCutoff: Double
 
     private var lastT: Double?
-    private var lastRaw = 0.0
+    private var priorRaw = 0.0
     private var lastFiltered = 0.0
     private var lastDerivative = 0.0
 
@@ -25,16 +25,16 @@ public struct OneEuroFilter {
         // A NaN or infinity must never enter the state: it would poison every later reading until a reset.
         guard x.isFinite, t.isFinite else { return lastFiltered }
         guard let prevT = lastT else {
-            lastT = t; lastRaw = x; lastFiltered = x; lastDerivative = 0
+            lastT = t; priorRaw = x; lastFiltered = x; lastDerivative = 0
             return x
         }
         guard t > prevT else { return lastFiltered }
         let dt = t - prevT
-        let rawDerivative = (x - lastRaw) / dt
+        let rawDerivative = (x - priorRaw) / dt
         let derivative = lastDerivative + Self.alpha(cutoff: dCutoff, dt: dt) * (rawDerivative - lastDerivative)
         let cutoff = minCutoff + beta * abs(derivative)
         let filtered = lastFiltered + Self.alpha(cutoff: cutoff, dt: dt) * (x - lastFiltered)
-        lastT = t; lastRaw = x; lastFiltered = filtered; lastDerivative = derivative
+        lastT = t; priorRaw = x; lastFiltered = filtered; lastDerivative = derivative
         return filtered
     }
 

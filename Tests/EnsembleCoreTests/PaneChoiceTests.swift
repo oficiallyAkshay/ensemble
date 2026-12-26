@@ -9,7 +9,7 @@ import Testing
 
     static func a(_ f: CGRect, header: Bool = true, transcript: Bool = true, composer: Bool = true,
                   sidebar: Bool = false, others: Int = 0) -> PaneAncestor {
-        PaneAncestor(frame: f, hasHeader: header, hasTranscript: transcript, hasComposer: composer,
+        PaneAncestor(frame: f, hasHeader: header, hasConversation: transcript, hasComposer: composer,
                      hasSidebar: sidebar, otherMics: others)
     }
 
@@ -61,7 +61,7 @@ import Testing
 
     @Test func severalSessionsMatchTheOldRuleEvenWhenPartsAreMissing() {
         var chain = columns(2, mine: 1)
-        for i in chain.indices { chain[i].hasTranscript = false }
+        for i in chain.indices { chain[i].hasConversation = false }
         #expect(PaneChoice.index(among: chain) == 2)
     }
 
