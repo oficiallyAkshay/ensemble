@@ -4,11 +4,11 @@ Ensemble is a macOS menu bar app (Swift, SwiftPM, macOS 14.2+, Apple Silicon) th
 
 ## Commands
 
-Build and test before every commit; all tests must pass. With only the Command Line Tools installed, `swift test` needs the Swift Testing framework paths, given in `.github/CONTRIBUTING.md`.
+Build before every commit. Run no full test suite on your machine: CI runs it on every pull request. You may run the tests you are writing, by name. With only the Command Line Tools installed, `swift test` needs the Swift Testing framework paths, given in `.github/CONTRIBUTING.md`.
 
 ```
 swift build                 # debug build
-swift test                  # with full Xcode installed
+swift test --filter <name>  # only the tests you are writing; with full Xcode installed
 scripts/bundle.sh           # build/Ensemble.app, signed; needs a signing identity (docs/gotchas.md, 1)
 ```
 
