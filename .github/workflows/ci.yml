@@ -154,7 +154,7 @@ jobs:
       # it takes no private list, hash or secret. It reads the history fetched above.
       - name: Spillproof
         if: ${{ !cancelled() }}
-        uses: oficiallyAkshay/spillproof@45c1587657a5159385b83ae00f3cd6a7935d15f9 # v0.3.0
+        uses: oficiallyAkshay/spillproof@0d75456e6d075f2447c77567db00dee024f2349d # v0.3.1
 
       - name: Secrets scan
         if: ${{ !cancelled() }}
