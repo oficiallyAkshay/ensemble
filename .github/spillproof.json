@@ -1,0 +1,135 @@
+{
+  "pathAllow": [
+    {
+      "glob": ".gitattributes",
+      "rules": [
+        "disallowed-file"
+      ],
+      "reason": "Git attributes that mark generated and binary files for diffs."
+    },
+    {
+      "glob": ".gitleaks.toml",
+      "rules": [
+        "disallowed-file"
+      ],
+      "reason": "Config of the secrets scan that CI runs."
+    },
+    {
+      "glob": "docs/.nojekyll",
+      "rules": [
+        "disallowed-file"
+      ],
+      "reason": "Empty marker that tells GitHub Pages to serve the site as plain files."
+    },
+    {
+      "glob": "Package.resolved",
+      "rules": [
+        "disallowed-file"
+      ],
+      "reason": "SwiftPM lock of pinned package versions the app needs to build."
+    },
+    {
+      "glob": "scripts/dev.ensemble.usage-monitor.plist",
+      "rules": [
+        "disallowed-file"
+      ],
+      "reason": "launchd job definition for the development usage monitor script."
+    },
+    {
+      "glob": "scripts/window-tree/screenshot-windows.ps1",
+      "rules": [
+        "disallowed-file"
+      ],
+      "reason": "PowerShell helper run by the Windows window-tree check."
+    },
+    {
+      "glob": "Sources/Ensemble/Ensemble.entitlements",
+      "rules": [
+        "disallowed-file"
+      ],
+      "reason": "Code-signing entitlements the app bundle needs to run."
+    },
+    {
+      "glob": "Sources/Ensemble/Info.plist",
+      "rules": [
+        "disallowed-file"
+      ],
+      "reason": "App bundle manifest the app needs to build and launch."
+    },
+    {
+      "glob": "Sources/EnsembleCore/Vendor/LICENSE-claude-dictation-hotkey",
+      "rules": [
+        "disallowed-file"
+      ],
+      "reason": "Licence text of vendored code, kept to satisfy its licence."
+    },
+    {
+      "glob": "Sources/EnsembleCore/Vendor/Sleight/LICENSE-sleight",
+      "rules": [
+        "disallowed-file"
+      ],
+      "reason": "Licence text of vendored code, kept to satisfy its licence."
+    },
+    {
+      "glob": "Tests/EnsembleCoreTests/Fixtures/*.jsonl",
+      "rules": [
+        "disallowed-file"
+      ],
+      "reason": "Recorded hand-landmark fixtures the gesture tests replay."
+    },
+    {
+      "glob": "Tests/EnsembleCoreTests/Fixtures/claude-code-terminal/basic-turn.jsonl",
+      "rules": [
+        "disallowed-file"
+      ],
+      "reason": "Synthetic terminal transcript fixture used by the terminal agent tests."
+    },
+    {
+      "glob": "Assets/AppIcon.icns",
+      "rules": [
+        "disallowed-file",
+        "binary-file"
+      ],
+      "reason": "App icon in the format the bundle needs."
+    },
+    {
+      "glob": "Sources/Ensemble/Resources/web/face_landmarker.task",
+      "rules": [
+        "disallowed-file",
+        "binary-file"
+      ],
+      "reason": "Face tracking model that ships in the app bundle and runs on device."
+    },
+    {
+      "glob": "Sources/Ensemble/Resources/web/tour/hand.glb",
+      "rules": [
+        "disallowed-file",
+        "binary-file"
+      ],
+      "reason": "3D hand model the first-run tour shows."
+    },
+    {
+      "glob": "Sources/Ensemble/Resources/web/wasm/vision_wasm_internal.wasm",
+      "rules": [
+        "disallowed-file"
+      ],
+      "reason": "WebAssembly runtime of the face tracker, shipped in the app bundle."
+    },
+    {
+      "glob": "docs/live/models/face_landmarker.task.gz",
+      "rules": [
+        "disallowed-file",
+        "binary-file"
+      ],
+      "reason": "Compressed face model the website demo loads in the browser."
+    },
+    {
+      "glob": "docs/live/models/gesture_recognizer.task.gz",
+      "rules": [
+        "disallowed-file"
+      ],
+      "reason": "Compressed gesture model the website demo loads in the browser."
+    }
+  ],
+  "commitAllow": []
+}
