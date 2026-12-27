@@ -2,7 +2,7 @@
 # Tests scripts/check-update-signature.sh without codesign or a DMG: feeds compare_requirements fixture strings.
 # Run from anywhere: bash scripts/test-check-update-signature.sh
 set -u
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 # shellcheck source=check-update-signature.sh
 source scripts/check-update-signature.sh
 

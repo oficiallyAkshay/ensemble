@@ -1,0 +1,8 @@
+{
+  "name": "repo-checks-jscpd",
+  "private": true,
+  "description": "Pins the copy finder that the repo-checks workflow runs. Dependabot raises it.",
+  "devDependencies": {
+    "jscpd": "5.4.4"
+  }
+}

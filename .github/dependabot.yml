@@ -38,3 +38,23 @@ updates:
       interval: "weekly"
     cooldown:
       default-days: 7
+
+  # The repo-checks workflow runs these tools from one file each: a Dockerfile that holds only the image line, and a
+  # package-lock.json for jscpd. A pull request here raises the tool, and repo-checks runs the new one on it.
+  - package-ecosystem: "docker"
+    directories:
+      - "/.github/tools/actionlint"
+      - "/.github/tools/lychee"
+      - "/.github/tools/osv-scanner"
+      - "/.github/tools/shellcheck"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: "npm"
+    directory: "/.github/tools/jscpd"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7

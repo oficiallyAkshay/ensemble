@@ -59,7 +59,8 @@ jobs:
           BEFORE: ${{ github.event.before }}
         run: |
           if git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then base="$BEFORE"; else base="HEAD~1"; fi
-          if git diff --name-only "$base" HEAD | grep -qE '^(Sources/|Package\.swift$|Package\.resolved$|\.github/workflows/codeql\.yml$)'; then
+          git diff --name-only "$base" HEAD > "$RUNNER_TEMP/changed-files"
+          if grep -qE '^(Sources/|Package\.swift$|Package\.resolved$|\.github/workflows/codeql\.yml$)' "$RUNNER_TEMP/changed-files"; then
             echo "swift=true" >> "$GITHUB_OUTPUT"
           else
             echo "swift=false" >> "$GITHUB_OUTPUT"

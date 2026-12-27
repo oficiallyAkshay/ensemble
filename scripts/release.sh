@@ -39,8 +39,9 @@ apple() { if [ "$DRY_RUN" = "1" ]; then log "DRY-RUN: $*"; else "$@"; fi; }
 
 IDENTITY_NAME="${ENSEMBLE_SIGN_IDENTITY:-Ensemble Local Signing}"
 # Same fallback as bundle.sh, so the summary names the identity that actually signed.
-if [ -z "${ENSEMBLE_SIGN_IDENTITY:-}" ] && ! security find-identity -p codesigning 2>/dev/null | grep -qF '"Ensemble Local Signing"' \
-  && security find-identity -p codesigning 2>/dev/null | grep -qF '"Clutch Local Signing"'; then
+IDENTITIES_LISTED="$(security find-identity -p codesigning 2>/dev/null || true)"
+if [ -z "${ENSEMBLE_SIGN_IDENTITY:-}" ] && ! grep -qF '"Ensemble Local Signing"' <<<"$IDENTITIES_LISTED" \
+  && grep -qF '"Clutch Local Signing"' <<<"$IDENTITIES_LISTED"; then
   IDENTITY_NAME="Clutch Local Signing"
 fi
 case "$IDENTITY_NAME" in
