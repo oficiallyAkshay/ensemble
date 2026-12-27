@@ -17,7 +17,7 @@ say() { echo "[$(date -u +%FT%TZ)] $*"; }
 command -v swift >/dev/null || { echo "Swift is missing. Run: xcode-select --install, then run this again." >&2; exit 1; }
 command -v git >/dev/null || { echo "git is missing (xcode-select --install)." >&2; exit 1; }
 
-if ! security find-identity -p codesigning | grep -qF "\"$IDENTITY\""; then
+if ! grep -qF "\"$IDENTITY\"" <<<"$(security find-identity -p codesigning)"; then
   say "creating the \"$IDENTITY\" code-signing identity in the login keychain"
   TMP="$(mktemp -d)"
   cat > "$TMP/cert.cnf" <<EOF
@@ -67,9 +67,9 @@ say "building and installing (first build takes a few minutes; macOS may ask onc
 "$ROOT/scripts/dev-update.sh" --force
 LOG="$HOME/Library/Logs/Ensemble/updater.log"
 tail -n 1 "$LOG"
-if tail -n 1 "$LOG" | grep -q "build skipped"; then
+if grep -q "build skipped" <<<"$(tail -n 1 "$LOG")"; then
   exit 1
-elif tail -n 1 "$LOG" | grep -q "build failed"; then
+elif grep -q "build failed" <<<"$(tail -n 1 "$LOG")"; then
   echo "--- this Mac's compiler: $(swift --version 2>&1 | head -1)"
   echo "--- build errors (paste everything from here to the end into your Claude session):"
   sed -n "/swift build -c release/,\$p" "$ROOT/build/bundle.log" | grep -E -A3 "error:" | head -60

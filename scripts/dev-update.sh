@@ -74,7 +74,8 @@ fi
 # (for example 0.2.9-dev.14521f0), and a build number that grows with every commit on main.
 git fetch --quiet --tags origin 2>>"$LOG" || true
 DEV_VERSION="$(git describe --tags --abbrev=0 2>/dev/null | sed 's/^v//')"
-export ENSEMBLE_VERSION="${DEV_VERSION:-0.0.0}-dev.$(git rev-parse --short HEAD)"
+ENSEMBLE_VERSION="${DEV_VERSION:-0.0.0}-dev.$(git rev-parse --short HEAD)"
+export ENSEMBLE_VERSION
 ENSEMBLE_BUILD="$(git rev-list --count HEAD)"
 export ENSEMBLE_BUILD
 if ! ENSEMBLE_DEV_BUILD=1 scripts/bundle.sh >> "$LOG" 2>&1; then log "build failed at $(git rev-parse --short HEAD); the installed app is unchanged"; exit 0; fi

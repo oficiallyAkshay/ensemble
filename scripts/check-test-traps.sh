@@ -17,7 +17,7 @@
 # `pre-commit install --hook-type pre-push`). By hand: scripts/check-test-traps.sh [file or folder ...]
 # With no arguments it reads Tests/.
 set -u
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 
 log() { echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] $*"; }
 
