@@ -1,5 +1,5 @@
 #!/usr/bin/env swift
-// Draws the installer window's background, Assets/dmg-background.png and its @2x, in the icon's "Lanterns" palette:
+// Draws the installer window's background, Assets/dmg-background.png, in the icon's "Lanterns" palette:
 // warm paper with faint grain, a teal headline, and the three lights as a dotted trail from the app to Applications.
 // Run from the repo root: swift scripts/make-dmg-background.swift
 // The window is 640 x 400 points; the app icon sits at (170, 205) and Applications at (470, 205) (scripts/dmg-settings.py).
@@ -62,5 +62,4 @@ func render(scale: CGFloat) -> Data {
 
 let assets = URL(fileURLWithPath: FileManager.default.currentDirectoryPath).appendingPathComponent("Assets")
 try render(scale: 1).write(to: assets.appendingPathComponent("dmg-background.png"))
-try render(scale: 2).write(to: assets.appendingPathComponent("dmg-background" + "@" + "2x.png"))
-print("wrote Assets/dmg-background.png and @2x")
+print("wrote Assets/dmg-background.png")
