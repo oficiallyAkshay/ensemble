@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
 import { short } from './format.mjs';
 
 test('short numbers use k and m', () => {
@@ -62,4 +63,11 @@ test('an unread install or user count hides its number with its label, and an em
   assert.deepEqual(hidden({ installs: 2, users: null }), [false, false, true]);
   assert.deepEqual(hidden({ installs: 2, users: 3 }), [false, false, false]);
   assert.deepEqual(hidden({}), [true, true, true]);
+});
+
+test('the page loads the block from docs/assets, the folder the site publish copies', () => {
+  const page = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+  const files = [...page.matchAll(/(?:src|href)="([^"]*numbers\/[^"]+)"/g)].map((m) => m[1]);
+  assert.equal(files.length, 2);
+  for (const f of files) assert.ok(f.startsWith('assets/') && existsSync(new URL('../../' + f, import.meta.url)), f);
 });

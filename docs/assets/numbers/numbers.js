@@ -1,5 +1,5 @@
 // The numbers block: the site's head turns to each of four number windows. Totals come from a static public file; the site holds no key.
-import { paintReach, short, totals } from '../assets/numbers/format.mjs';
+import { paintReach, short, totals } from './format.mjs';
 
 // The file sits on the footfall branch of the Footfall repository. Nothing about the visitor is sent: no cookies, no referrer, no credentials.
 const FILE = 'https://raw.githubusercontent.com/oficiallyAkshay/footfall/footfall/products/ensemble.json';
