@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Look C: bars</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,sans-serif;color:#1d1d1f;background:#fff}
+.sample{background:#fff3cd;color:#664d03;padding:8px 16px;text-align:center;font-size:14px;font-weight:600}
+main{max-width:1000px;margin:0 auto;padding:56px 24px}
+h2{font-size:32px;margin:0 0 8px}.lead{color:#555;margin:0 0 32px}
+.note{color:#666;font-size:14px;margin-top:28px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:40px}@media(max-width:760px){.row{grid-template-columns:1fr}}
+.panel{background:#111;color:#fff;border-radius:20px;padding:28px}.panel h3{margin:0 0 16px;font-size:16px;color:#bbb;font-weight:600}
+.bar{display:grid;grid-template-columns:120px 1fr 56px;gap:10px;align-items:center;margin:10px 0;font-size:14px}
+.track{background:#2a2a2c;border-radius:6px;height:14px}.fill{background:#ffb347;height:14px;border-radius:6px}
+.stat{display:flex;justify-content:space-between;border-bottom:1px solid #e3e3e8;padding:14px 0;font-size:18px}.stat b{font-size:22px}
+</style></head><body>
+<div class="sample">SAMPLE NUMBERS. This is a draft look, not real data.</div>
+<main><h2>Ensemble in numbers</h2>
+<p class="lead">Totals from people who chose to share.</p>
+<div class="row">
+<div class="panel"><h3>Sends by gesture</h3>
+<div class="bar"><span>Thumbs up</span><div class="track"><div class="fill" style="width:78%"></div></div><span>2,480</span></div>
+<div class="bar"><span>Pinch</span><div class="track"><div class="fill" style="width:52%"></div></div><span>1,650</span></div>
+<div class="bar"><span>Open palm</span><div class="track"><div class="fill" style="width:36%"></div></div><span>1,140</span></div>
+<div class="bar"><span>Other</span><div class="track"><div class="fill" style="width:13%"></div></div><span>40</span></div></div>
+<div>
+<div class="stat"><span>Installs</span><b>1,240</b></div>
+<div class="stat"><span>Unique users</span><b>860</b></div>
+<div class="stat"><span>Hours used hands-free</span><b>312</b></div>
+<div class="stat"><span>Minutes narrated</span><b>9,800</b></div>
+<div class="stat"><span>Sessions it was used in</span><b>2,150</b></div>
+<div class="stat"><span>A number with no data</span><b style="font-size:16px;color:#888">not enough data yet</b></div></div></div>
+<p class="note">Numbers come from people who chose to share.</p></main></body></html>
