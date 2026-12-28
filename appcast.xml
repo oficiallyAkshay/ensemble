@@ -3,6 +3,27 @@
     <channel>
         <title>Ensemble</title>
         <item>
+            <title>0.2.67</title>
+            <pubDate>Mon, 28 Dec 2026 02:20:14 +0000</pubDate>
+            <sparkle:phasedRolloutInterval>86400</sparkle:phasedRolloutInterval>
+            <sparkle:version>669</sparkle:version>
+            <sparkle:shortVersionString>0.2.67</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.2</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description sparkle:format="markdown"><![CDATA[Changes since v0.2.66:
+
+- The app can now send a small fault report holding only a cause class and a code place, at most once an hour for each class, and the daily report says which fault version it uses; both stop when sharing is off.
+]]></description>
+            <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.67/Ensemble-0.2.67.dmg" length="6286294" type="application/octet-stream" sparkle:edSignature="UQUAt9lPtAX/X7xgVKM+LYYEkDaq5rkJDwHmxA3C0zMH1zO1uPTHZbkPq52/yS9gXqvNxfVOtG2J3kaLzdUbAg=="/>
+            <sparkle:deltas>
+                <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.67/Ensemble669-668.delta" sparkle:deltaFrom="668" length="157074" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="468432" sparkle:deltaFromSparkleLocales="Base" sparkle:edSignature="vmhMnnV8ZUmRW9ErMNI7+otL4pEupc9M7jV1Pc8R1A2DENuOBRX3MwXjtKwDOZQSRcvLHM0+O4Fss96BnHHnBg=="/>
+            </sparkle:deltas>
+            <whatsNew>sparkles | Send a fault report with cause | Send a fault report with cause class and code place
+checkmark.circle | Fixes and polish | Smaller fixes and behind-the-scenes improvements.
+checkmark.circle | Fixes and polish | Smaller fixes and behind-the-scenes improvements.
+</whatsNew>
+        </item>
+        <item>
             <title>0.2.66</title>
             <pubDate>Mon, 28 Dec 2026 02:01:42 +0000</pubDate>
             <sparkle:phasedRolloutInterval>86400</sparkle:phasedRolloutInterval>
@@ -10,17 +31,7 @@
             <sparkle:shortVersionString>0.2.66</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.2</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Changes since v0.2.65:
-
-- The daily usage report now also counts installs, sends by how they were triggered, minutes dictated and the number of sessions used.
-- The settings of the leak check now name the two large model files the app and the website demo ship, so the check reads them and passes.
-- Move the Spillproof step to the new v0.3.3 commit
-- Move the Spillproof step to v0.3.3
-- Move the Spillproof step to v0.3.2
-- The main branch ruleset now requires repo-checks as well as gate, so a pull request cannot merge while repo-checks is red.
-- Every pull request now runs one repo-checks job that checks workflows, links, scripts, copies and new security holes, and the dependency review workflow is gone.
-]]></description>
-            <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.66/Ensemble-0.2.66.dmg" length="6279806" type="application/octet-stream" sparkle:edSignature="M0TipjMLFD3SPEz7tjzvrhQn0Ul2nlWgj5DHJXmb8bSnWEcThnxOMQcy/Z6P/AWGe8QWHAeQm5fNuuf59R/lCw=="/>
+            <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.67/Ensemble-0.2.66.dmg" length="6279806" type="application/octet-stream" sparkle:edSignature="M0TipjMLFD3SPEz7tjzvrhQn0Ul2nlWgj5DHJXmb8bSnWEcThnxOMQcy/Z6P/AWGe8QWHAeQm5fNuuf59R/lCw=="/>
             <sparkle:deltas>
                 <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.66/Ensemble668-661.delta" sparkle:deltaFrom="661" length="158454" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="468432" sparkle:deltaFromSparkleLocales="Base" sparkle:edSignature="V0wdqoAGLYgHe4UWa2rXKgdAbyH8qsu+Wu2Q3LWzxc0/8sIfNzZH9Awggf2CByDd6HOuuwZu5iXC3emhnQY/CA=="/>
             </sparkle:deltas>
@@ -48,23 +59,6 @@ wand.and.stars | Move the Spillproof step to v0.3.1 | Move the Spillproof step t
 hand.raised | Run no full test suite on | Run no full test suite on a development machine
 gearshape | Move the Spillproof step to v0.3.0 | Move the Spillproof step to v0.3.0
 bolt | Bump @playwright/test from 1.65.1 to 1.66.0 | Bump @playwright/test from 1.65.1 to 1.66.0 in /docs/live/test/browsers
-</whatsNew>
-        </item>
-        <item>
-            <title>0.2.64</title>
-            <pubDate>Sat, 26 Dec 2026 05:21:21 +0000</pubDate>
-            <sparkle:phasedRolloutInterval>86400</sparkle:phasedRolloutInterval>
-            <sparkle:version>654</sparkle:version>
-            <sparkle:shortVersionString>0.2.64</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.2</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.65/Ensemble-0.2.64.dmg" length="6447978" type="application/octet-stream" sparkle:edSignature="78ZxSoSQHoPaMUcgcAOr9s5dmqhHzNnBEmimycWppkBQgFmuIXMQFbDTUj24na02mwZ4DsxaDN0neXncHw7dDw=="/>
-            <sparkle:deltas>
-                <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.64/Ensemble654-652.delta" sparkle:deltaFrom="652" length="2718" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="468432" sparkle:deltaFromSparkleLocales="Base" sparkle:edSignature="p7gK/NQj5SBZuvI4APc4CmIh1F+9HJe1uV5v76PcuwJLXW0aLiAnTIwv4XaYCyaU7OKhcRwbJEswrxLNHo4PCA=="/>
-            </sparkle:deltas>
-            <whatsNew>sparkles | Build what OSS-6451 left undone: Bump | Build what OSS-6451 left undone: Bump the CI Spillproof pin to 0.3.0 (the pre-commit hook refuses the owner handle in the action path) [every-public-repository]
-wand.and.stars | Build what OSS-6441 left undone: ensemble: | Build what OSS-6441 left undone: ensemble: re-scan with the latest Spillproof and clear its current-file finds in its own pull request [every-public-repository]
-checkmark.circle | Fixes and polish | Smaller fixes and behind-the-scenes improvements.
 </whatsNew>
         </item>
     </channel>
