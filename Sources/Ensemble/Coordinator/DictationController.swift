@@ -230,6 +230,10 @@ final class DictationController {
             if case .done = result { self.stopSoundCheck = Self.soundCheck(before: claudeOutputBefore) }
             self.ctx.busy = false
             self.ctx.listening = nil
+            if case .done = result {
+                self.ctx.usage.count(.dictated(seconds: Int(max(0, CACurrentMediaTime() - self.startedAt)), byGesture: !self.ctx.headphoneActive))
+                self.ctx.usage.count(.sessionUsed(key: usageSessionKey(session.id)))
+            }
             self.ctx.ownDictation(in: session)
             self.ctx.state.listening = false
             self.meter.stop()

@@ -22,6 +22,23 @@ import Testing
         deinit { defaults.removePersistentDomain(forName: suite) }
     }
 
+    @Test func onlyTheFirstDayOfAnInstallIsFlaggedNew() {
+        let rig = Rig(); let t = rig.tracker()
+        t.count(.launch)
+        rig.advance(days: 1); t.count(.launch)
+        rig.advance(days: 1)
+        let days = t.daysToSend(force: true)
+        #expect(days.map(\.newInstall) == [true, false])
+    }
+
+    @Test func aSessionIsCountedOncePerDayWithoutKeepingItsId() {
+        let rig = Rig(); let t = rig.tracker()
+        t.count(.launch)
+        t.count(.sessionUsed(key: usageSessionKey("s1"))); t.count(.sessionUsed(key: usageSessionKey("s1"))); t.count(.sessionUsed(key: usageSessionKey("s2")))
+        #expect(t.todaySoFar.sessionKeys.count == 2)
+        #expect(usageSessionKey("s1") == usageSessionKey("s1") && usageSessionKey("s1") != usageSessionKey("s2"))
+    }
+
     @Test func aNewDayClosesTheOneBefore() {
         let rig = Rig(); let t = rig.tracker()
         t.count(.launch); t.count(.gestureAttempted(.pinch)); t.count(.gestureSucceeded(.pinch))

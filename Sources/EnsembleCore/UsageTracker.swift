@@ -12,11 +12,18 @@ public struct UsageLedger: Codable, Equatable, Sendable {
     /// A new day closes the one before it. A day with no launch and no active time is not worth a report.
     mutating func roll(to day: String) {
         guard let current = today, current.day != day else {
-            if today == nil { today = UsageDay(day: day) }
+            if today == nil { today = Self.firstDay(day, ledger: self) }
             return
         }
         if current.launches > 0 || current.activeSeconds > 0 { finished.append(current) }
         today = UsageDay(day: day)
+    }
+
+    /// The very first day of a ledger is the install's first day: it carries the `new_install` flag.
+    private static func firstDay(_ day: String, ledger: UsageLedger) -> UsageDay {
+        var d = UsageDay(day: day)
+        d.newInstall = ledger.finished.isEmpty && ledger.lastSent == nil
+        return d
     }
 
     mutating func record(_ event: UsageEvent, day: String) {

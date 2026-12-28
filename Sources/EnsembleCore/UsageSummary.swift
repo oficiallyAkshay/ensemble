@@ -54,8 +54,36 @@ public struct UsageDay: Codable, Equatable, Sendable {
     public var focusMoves = 0
     public var sendsRefused: [String: Int] = [:]
     public var safetyStops: [String: Int] = [:]
+    /// The first day this install counted anything.
+    public var newInstall = false
+    public var sendsBy: [String: Int] = [:]
+    public var narratedSeconds = 0
+    public var handsFreeSeconds = 0
+    /// `usageSessionKey`s of the sessions used today; only their number is reported.
+    public var sessionKeys: Set<Int> = []
 
     public init(day: String) { self.day = day }
+
+    // A ledger saved before these counts existed still loads.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        day = try c.decode(String.self, forKey: .day)
+        launches = try c.decodeIfPresent(Int.self, forKey: .launches) ?? 0
+        activeSeconds = try c.decodeIfPresent(Int.self, forKey: .activeSeconds) ?? 0
+        cameraWidth = try c.decodeIfPresent(Int.self, forKey: .cameraWidth) ?? 0
+        cameraHeight = try c.decodeIfPresent(Int.self, forKey: .cameraHeight) ?? 0
+        cameraFPS = try c.decodeIfPresent(Int.self, forKey: .cameraFPS) ?? 0
+        gesturesAttempted = try c.decodeIfPresent([String: Int].self, forKey: .gesturesAttempted) ?? [:]
+        gesturesSucceeded = try c.decodeIfPresent([String: Int].self, forKey: .gesturesSucceeded) ?? [:]
+        focusMoves = try c.decodeIfPresent(Int.self, forKey: .focusMoves) ?? 0
+        sendsRefused = try c.decodeIfPresent([String: Int].self, forKey: .sendsRefused) ?? [:]
+        safetyStops = try c.decodeIfPresent([String: Int].self, forKey: .safetyStops) ?? [:]
+        newInstall = try c.decodeIfPresent(Bool.self, forKey: .newInstall) ?? false
+        sendsBy = try c.decodeIfPresent([String: Int].self, forKey: .sendsBy) ?? [:]
+        narratedSeconds = try c.decodeIfPresent(Int.self, forKey: .narratedSeconds) ?? 0
+        handsFreeSeconds = try c.decodeIfPresent(Int.self, forKey: .handsFreeSeconds) ?? 0
+        sessionKeys = try c.decodeIfPresent(Set<Int>.self, forKey: .sessionKeys) ?? []
+    }
 
     mutating func apply(_ event: UsageEvent) {
         switch event {
@@ -66,6 +94,11 @@ public struct UsageDay: Codable, Equatable, Sendable {
         case .safetyStop(let s): safetyStops[s.rawValue, default: 0] += 1
         case .focusMoved: focusMoves += 1
         case .cameraFormat(let w, let h, let fps): cameraWidth = w; cameraHeight = h; cameraFPS = fps
+        case .sendCompleted(let m): sendsBy[m.rawValue, default: 0] += 1
+        case .dictated(let seconds, let byGesture):
+            narratedSeconds += max(0, seconds)
+            if byGesture { handsFreeSeconds += max(0, seconds) }
+        case .sessionUsed(let key): sessionKeys.insert(key)
         }
     }
 }
@@ -74,7 +107,8 @@ public struct UsageDay: Codable, Equatable, Sendable {
 public enum UsageAllowlist {
     static let fixed: Set<String> = [
         "app_version", "macos_version", "schema_version", "launches", "active_minutes", "focus_moves",
-        "camera_width", "camera_height", "camera_fps", "chk", "$process_person_profile", "$geoip_disable",
+        "camera_width", "camera_height", "camera_fps", "chk", "new_install", "narrated_minutes", "hands_free_minutes",
+        "sessions_used", "$process_person_profile", "$geoip_disable",
     ]
 
     /// Every name a summary can carry: the fixed ones, and one count for each gesture, send refusal and safety stop.
@@ -83,6 +117,7 @@ public enum UsageAllowlist {
         for g in UsageGesture.allCases { all.insert("gesture_\(g.rawValue)_attempted"); all.insert("gesture_\(g.rawValue)_succeeded") }
         for r in SendRefusal.allCases { all.insert("sends_refused_\(r.rawValue)") }
         for s in SafetyStop.allCases { all.insert("safety_stops_\(s.rawValue)") }
+        for m in SendMethod.allCases { all.insert("sends_by_\(m.rawValue)") }
         return all
     }
 
@@ -148,6 +183,11 @@ public enum UsageSummary {
         for (g, n) in day.gesturesSucceeded { put("gesture_\(g)_succeeded", n) }
         for (r, n) in day.sendsRefused { put("sends_refused_\(r)", n) }
         for (s, n) in day.safetyStops { put("safety_stops_\(s)", n) }
+        for (m, n) in day.sendsBy { put("sends_by_\(m)", n) }
+        put("narrated_minutes", day.narratedSeconds / 60)
+        put("hands_free_minutes", day.handsFreeSeconds / 60)
+        put("sessions_used", day.sessionKeys.count)
+        if day.newInstall { p["new_install"] = .flag(true) }
         p["chk"] = .text(UsageChecksum.value(for: p))
         return p
     }

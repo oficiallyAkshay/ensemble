@@ -21,8 +21,11 @@
     "gesture_scroll_succeeded",
     "gesture_thumbs_up_attempted",
     "gesture_thumbs_up_succeeded",
+    "hands_free_minutes",
     "launches",
     "macos_version",
+    "narrated_minutes",
+    "new_install",
     "safety_stops_camera_covered",
     "safety_stops_claude_quit",
     "safety_stops_dead_man",
@@ -34,6 +37,9 @@
     "safety_stops_standing_check",
     "safety_stops_typing_or_click",
     "schema_version",
+    "sends_by_headphone",
+    "sends_by_return_key",
+    "sends_by_thumbs_up",
     "sends_refused_busy",
     "sends_refused_camera_covered",
     "sends_refused_claude_not_ready",
@@ -46,6 +52,7 @@
     "sends_refused_screen_locked",
     "sends_refused_stop_unconfirmed",
     "sends_refused_turned_off",
-    "sends_refused_typed_or_clicked"
+    "sends_refused_typed_or_clicked",
+    "sessions_used"
   ]
 }

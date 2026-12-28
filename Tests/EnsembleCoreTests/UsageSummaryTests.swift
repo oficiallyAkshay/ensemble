@@ -12,6 +12,10 @@ import Testing
         for g in UsageGesture.allCases { d.apply(.gestureAttempted(g)); d.apply(.gestureSucceeded(g)) }
         for r in SendRefusal.allCases { d.apply(.sendRefused(r)) }
         for s in SafetyStop.allCases { d.apply(.safetyStop(s)) }
+        for m in SendMethod.allCases { d.apply(.sendCompleted(m)) }
+        d.apply(.dictated(seconds: 600, byGesture: true)); d.apply(.dictated(seconds: 300, byGesture: false))
+        d.apply(.sessionUsed(key: usageSessionKey("a"))); d.apply(.sessionUsed(key: usageSessionKey("b"))); d.apply(.sessionUsed(key: usageSessionKey("a")))
+        d.newInstall = true
         return d
     }
 
@@ -45,6 +49,52 @@ import Testing
         #expect(p["gesture_scissors_succeeded"] == .int(1))
         #expect(p["sends_refused_not_in_front"] == .int(1))
         #expect(p["safety_stops_dead_man"] == .int(1))
+    }
+
+    @Test func installUseAndImpactNumbersAreReported() {
+        let p = Self.properties()
+        #expect(p["new_install"] == .flag(true))
+        #expect(p["sends_by_thumbs_up"] == .int(1))
+        #expect(p["sends_by_headphone"] == .int(1))
+        #expect(p["sends_by_return_key"] == .int(1))
+        #expect(p["hands_free_minutes"] == .int(10))
+        #expect(p["narrated_minutes"] == .int(15))
+        #expect(p["sessions_used"] == .int(2))
+        let empty = Self.properties(UsageDay(day: "2026-10-18"))
+        for name in ["new_install", "hands_free_minutes", "narrated_minutes", "sessions_used", "sends_by_thumbs_up"] { #expect(empty[name] == nil) }
+    }
+
+    @Test func aLedgerSavedBeforeTheNewCountsStillLoads() throws {
+        let old = #"{"day":"2026-10-18","launches":1,"activeSeconds":60,"cameraWidth":0,"cameraHeight":0,"cameraFPS":0,"gesturesAttempted":{},"gesturesSucceeded":{},"focusMoves":0,"sendsRefused":{},"safetyStops":{}}"#
+        let day = try JSONDecoder().decode(UsageDay.self, from: Data(old.utf8))
+        #expect(day.launches == 1 && day.sessionKeys.isEmpty && !day.newInstall)
+    }
+
+    /// The page lists every name the report can carry, and nothing else: each row's name, with its placeholder
+    /// replaced by every value of its list, must give exactly the allowlist.
+    @Test func theTelemetryPageListsExactlyTheNamesTheCodeSends() throws {
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("docs/telemetry.md")
+        let text = try String(contentsOf: file, encoding: .utf8)
+        let start = try #require(text.range(of: "## What is sent"))
+        let end = try #require(text.range(of: "Never sent:", range: start.upperBound..<text.endIndex))
+        let section = text[start.upperBound..<end.lowerBound]
+        let values: [String: [String]] = [
+            "<g>": UsageGesture.allCases.map(\.rawValue), "<r>": SendRefusal.allCases.map(\.rawValue),
+            "<s>": SafetyStop.allCases.map(\.rawValue), "<m>": SendMethod.allCases.map(\.rawValue),
+        ]
+        var listed: Set<String> = []
+        for row in section.split(separator: "\n") where row.hasPrefix("| `") {
+            let first = row.split(separator: "|", omittingEmptySubsequences: true)[0]
+            for token in first.split(separator: "`").enumerated().filter({ $0.offset % 2 == 1 }).map(\.element) {
+                let name = String(token).split(separator: " ")[0].replacingOccurrences(of: ",", with: "")
+                if let marker = values.keys.first(where: { name.contains($0) }) {
+                    for v in values[marker]! { listed.insert(name.replacingOccurrences(of: marker, with: v)) }
+                } else { listed.insert(name) }
+            }
+        }
+        #expect(listed.symmetricDifference(UsageAllowlist.names).sorted().isEmpty,
+                "docs/telemetry.md and the code differ on \(listed.symmetricDifference(UsageAllowlist.names).sorted())")
     }
 
     @Test func everyPropertyThatCanExistIsAllowed() {
