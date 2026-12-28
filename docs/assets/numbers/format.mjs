@@ -18,8 +18,16 @@ export const KEYS = ['installs', 'users', 'sends', 'hours', 'minutes', 'sessions
 // Reads the totals out of products/ensemble.json. Anything that is not a whole total of zero or more stays unread (null),
 // so the page says "not enough data yet" and never shows 0 for a number nobody measured.
 export function totals(json) {
-  const src = json && typeof json === 'object' ? (json.totals && typeof json.totals === 'object' ? json.totals : json) : {};
-  const out = {};
-  for (const k of KEYS) out[k] = typeof src[k] === 'number' && Number.isFinite(src[k]) && src[k] >= 0 ? src[k] : null;
-  return out;
+  const src = json && typeof json === 'object' && json.status === 'ok' ? json : {};
+  const count = (v) => (Number.isInteger(v) && v >= 0 ? v : null);
+  const usage = src.usage || {};
+  const active = count(usage.active_minutes);
+  return {
+    installs: count(src.installs_sending),
+    users: count((src.adoption || {}).unique_users),
+    sends: count(usage.messages_sent),
+    hours: active === null ? null : Math.floor(active / 60),
+    minutes: count(usage.minutes_talked),
+    sessions: count(usage.sessions),
+  };
 }
