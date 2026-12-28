@@ -111,7 +111,8 @@
     {
       "glob": "Sources/Ensemble/Resources/web/wasm/vision_wasm_internal.wasm",
       "rules": [
-        "disallowed-file"
+        "disallowed-file",
+        "binary-file"
       ],
       "reason": "WebAssembly runtime of the face tracker, shipped in the app bundle."
     },
@@ -126,7 +127,8 @@
     {
       "glob": "docs/live/models/gesture_recognizer.task.gz",
       "rules": [
-        "disallowed-file"
+        "disallowed-file",
+        "binary-file"
       ],
       "reason": "Compressed gesture model the website demo loads in the browser."
     }
