@@ -18,6 +18,7 @@ Every property is a number, a flag or a short word (letters, digits, dot, dash, 
 |---|---|
 | `app_version`, `macos_version` | Ensemble's version and macOS's major.minor version |
 | `schema_version` | 1 |
+| `diag_schema` | 1. The version of the fault event below, so the analysis knows which fields to expect |
 | `launches` | Times Ensemble started that day |
 | `active_minutes` | Minutes the camera was running and nobody was away |
 | `camera_width`, `camera_height`, `camera_fps` | The camera format in use, last seen that day (no camera name) |
@@ -34,6 +35,22 @@ Every property is a number, a flag or a short word (letters, digits, dot, dash, 
 | `$process_person_profile` (false), `$geoip_disable` (true) | Tell PostHog not to build a person profile and not to look up a location |
 
 Never sent: your name, email, machine name, file paths, window or session titles, the text you dictate or any draft, a video frame or any image, which apps you use, your location. No individual event is sent per gesture or error; only the daily totals.
+
+## The fault event
+
+Besides the daily summary, Ensemble sends one small `fault` event when something goes wrong in a way the owner must fix: a crash, a loop, a stuck run, a slowdown or a failed connection. It goes to the same address and follows the same switch: with "Share anonymous usage" off, or before the first-run notice has been shown, nothing is sent. At most one is sent for each cause class in an hour; a second one inside the hour is dropped, not kept.
+
+A fault holds these fields and no others. The app refuses to send a fault with any other field, or with a value that is not on its list.
+
+| Property | Meaning |
+|---|---|
+| `cause_class` | One of `crash`, `loop`, `stuck_run`, `slowdown`, `failed_connection` |
+| `code_place` | Where in the code, as `<place>:<kind>`: two short code words with a colon between, lowercase letters, digits, dot, dash or underscore, at most 24 each. A space, a slash or a capital letter does not fit, so a message, a path or a name cannot be sent |
+| `app_version`, `macos_version` | As in the daily summary |
+| `schema_version` | 1, the version of this event (`diag_schema` in the daily summary says the same) |
+| `$process_person_profile` (false), `$geoip_disable` (true) | As in the daily summary |
+
+Never sent in a fault: an error message, a file path, a window or session title, a name, the text you dictate, an image. It carries the same random install id as the summary, and "Reset install id" and turning sharing off end that link in the same way.
 
 ## The id, honestly
 

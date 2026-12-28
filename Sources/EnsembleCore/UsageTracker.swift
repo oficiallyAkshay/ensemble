@@ -85,6 +85,7 @@ public final class UsageTracker: UsageCounting {
     private var ledger = UsageLedger()
     private var lastActive: Date?
     private var lastCheck: Date?
+    private var faultLimiter = FaultLimiter()
 
     public init(defaults: UserDefaults, sharing: Bool, disclosed: Bool = true, appVersion: String, macOSVersion: String,
                 calendar: Calendar = .current, now: @escaping () -> Date = Date.init) {
@@ -199,6 +200,14 @@ public final class UsageTracker: UsageCounting {
         let properties = UsageSummary.properties(for: day, appVersion: appVersion, macOSVersion: macOSVersion)
         let id = preview ? (defaults.string(forKey: Key.installID) ?? "assigned-at-first-send") : installID()
         return try UsageSummary.body(properties: properties, day: day.day, distinctID: id, writeKey: writeKey)
+    }
+
+    /// The body of a fault report, or nil: nothing while sharing is off or before the notice has been shown, nothing
+    /// for a place that is not `<place>:<kind>`, and nothing for a cause class already reported within the hour.
+    public func faultBody(cause: FaultCause, place: String, writeKey: String) -> Data? {
+        guard sharing, disclosed, FaultAllowlist.isPlace(place), faultLimiter.allow(cause, at: now()) else { return nil }
+        let properties = FaultReport.properties(cause: cause, place: place, appVersion: appVersion, macOSVersion: macOSVersion)
+        return try? FaultReport.body(properties: properties, at: now(), distinctID: installID(), writeKey: writeKey)
     }
 #endif
 }
