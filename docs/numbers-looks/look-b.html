@@ -1,17 +1,22 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Look B: sentence</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="stylesheet" href="looks.css"><title>Look B: the flow</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,sans-serif;color:#1d1d1f;background:#fff}
-.sample{background:#fff3cd;color:#664d03;padding:8px 16px;text-align:center;font-size:14px;font-weight:600}
-main{max-width:1000px;margin:0 auto;padding:56px 24px}
-h2{font-size:32px;margin:0 0 8px}.lead{color:#555;margin:0 0 32px}
-.note{color:#666;font-size:14px;margin-top:28px}
-p.big{font-size:30px;line-height:1.5;max-width:820px;margin:0}
-b{background:linear-gradient(transparent 62%,#ffd98a 62%);font-weight:700}.dim{color:#888}
+.band{display:flex;gap:40px;align-items:baseline;border-bottom:2px solid #e4def7;padding-bottom:18px;margin-bottom:28px;flex-wrap:wrap}
+.band .n{font-size:40px;color:#3b2bb0}.band .l{margin-left:8px}
+.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:12px;align-items:center}
+.step .stage{margin-bottom:14px}.step .n{font-size:56px}.step.hero .n{font-size:64px;color:#3b2bb0}
+.arrow{font-size:34px;color:#b9a9f5}
+.sub{display:flex;gap:10px;align-items:baseline;margin-top:6px}.sub .n{font-size:24px}
+.sub-line{border-top:1px dashed #cfc6f2;margin-top:10px;padding-top:8px}
+@media(max-width:820px){.flow{grid-template-columns:1fr}.arrow{transform:rotate(90deg);justify-self:center}}
 </style></head><body>
 <div class="sample">SAMPLE NUMBERS. This is a draft look, not real data.</div>
-<main><h2>Ensemble in numbers</h2>
-<p class="lead">Totals from people who chose to share.</p>
-<p class="big"><b>1,240</b> installs by <b>860</b> people. They sent <b>5,310</b> messages with a gesture, worked <b>312</b> hours hands-free, had <b>9,800</b> minutes narrated, and used it in <b>2,150</b> sessions. For a number with no data we write <span class="dim">not enough data yet</span>.</p>
-<p class="note">Numbers come from people who chose to share.</p></main></body></html>
+<main><h2>Ensemble in numbers</h2><p class="lead">Look, talk, send: the three things it does, and how often.</p>
+<div class="band"><div><span class="n" data-n="installs"></span><span class="l">installs</span></div><div><span class="n" data-n="users"></span><span class="l">unique users</span></div></div>
+<div class="flow">
+<div class="step"><div class="stage"><img class="poster" src="../assets/posters/look.webp" alt=""><div class="scene" data-scene="look"></div></div><div class="eyebrow">1 Look</div><div class="n" data-n="sessions"></div><div class="l">sessions it was used in</div></div><div class="arrow">&rarr;</div>
+<div class="step"><div class="stage"><img class="poster" src="../assets/posters/dictate.webp" alt=""><div class="scene" data-scene="dictate"></div></div><div class="eyebrow">2 Talk</div><div class="n" data-n="minutes"></div><div class="l">minutes narrated</div>
+<div class="sub-line sub"><span class="n" data-n="hours"></span><span class="l">hours used hands-free</span></div></div><div class="arrow">&rarr;</div>
+<div class="step hero"><div class="stage"><img class="poster" src="../assets/posters/send.webp" alt=""><div class="scene" data-scene="send"></div></div><div class="eyebrow">3 Send</div><div class="n" data-n="sends"></div><div class="l">sends by gesture</div></div>
+</div>
+<p class="foot">A number with no data reads <span class="empty">not enough data yet</span>. Numbers come from people who chose to share.</p></main>
+<script type="module" src="looks.js"></script></body></html>

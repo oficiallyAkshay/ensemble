@@ -1,0 +1,12 @@
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,sans-serif;color:#1d1d1f;background:#faf8ff}
+.sample{background:#fff3cd;color:#664d03;padding:8px 16px;text-align:center;font-size:14px;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:48px 24px}
+h2{font-size:34px;margin:0 0 6px;letter-spacing:-.5px}.lead{color:#555;margin:0 0 28px}
+.foot{color:#666;font-size:14px;margin-top:28px}
+.stage{position:relative;aspect-ratio:16/10;overflow:hidden;border-radius:14px;background:#fff;box-shadow:0 0 0 1px rgba(10,10,10,.08)}
+.stage .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .6s}
+.stage.ready .poster{opacity:0}.stage .scene{position:absolute;inset:0;opacity:0;transition:opacity .6s}.stage.ready .scene{opacity:1}.stage canvas{display:block;width:100%!important;height:100%!important;opacity:0;transition:opacity .6s}.stage.ready canvas{opacity:1}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#6b4fd8}
+.n{font-weight:800;letter-spacing:-.04em;line-height:1}.l{color:#555;font-size:14px}
+.big .n{font-size:72px}.mid .n{font-size:48px}.small .n{font-size:28px}
+.empty{color:#888;font-weight:600}

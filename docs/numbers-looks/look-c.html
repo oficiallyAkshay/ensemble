@@ -1,32 +1,27 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Look C: bars</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="stylesheet" href="looks.css"><title>Look C: dark panel</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,sans-serif;color:#1d1d1f;background:#fff}
-.sample{background:#fff3cd;color:#664d03;padding:8px 16px;text-align:center;font-size:14px;font-weight:600}
-main{max-width:1000px;margin:0 auto;padding:56px 24px}
-h2{font-size:32px;margin:0 0 8px}.lead{color:#555;margin:0 0 32px}
-.note{color:#666;font-size:14px;margin-top:28px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:40px}@media(max-width:760px){.row{grid-template-columns:1fr}}
-.panel{background:#111;color:#fff;border-radius:20px;padding:28px}.panel h3{margin:0 0 16px;font-size:16px;color:#bbb;font-weight:600}
-.bar{display:grid;grid-template-columns:120px 1fr 56px;gap:10px;align-items:center;margin:10px 0;font-size:14px}
-.track{background:#2a2a2c;border-radius:6px;height:14px}.fill{background:#ffb347;height:14px;border-radius:6px}
-.stat{display:flex;justify-content:space-between;border-bottom:1px solid #e3e3e8;padding:14px 0;font-size:18px}.stat b{font-size:22px}
+body{background:#14112b}main{max-width:1080px}.sample{background:#ffd666}
+h2,.lead{color:#fff}.lead{color:#b9b3d9}.foot{color:#9a93c4}.empty{color:#b9b3d9}
+.panel{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;background:#1d1940;border-radius:26px;padding:32px;box-shadow:0 0 0 1px #342d70}
+.left .eyebrow{color:#ffc857}.left .n{color:#fff;font-size:96px}.left .l{color:#b9b3d9;font-size:16px}
+.pair{display:flex;gap:36px;margin:14px 0 22px}.pair .n{font-size:40px;color:#d8d2ff}.pair .l{color:#9a93c4}
+.left .stage{aspect-ratio:16/9}
+.right{display:flex;flex-direction:column;gap:18px}
+.m{background:#272259;border-radius:16px;padding:14px 18px;display:grid;grid-template-columns:140px 1fr;gap:6px 16px;align-items:center}
+.m .stage{grid-row:1/4;aspect-ratio:1/1;border-radius:12px}
+.m .n{color:#fff;font-size:36px}.m .l{color:#b9b3d9}.m .eyebrow{color:#ffc857}
+.bar{height:8px;border-radius:4px;background:#3a3480;overflow:hidden}.bar i{display:block;height:100%;width:var(--w);background:#ffc857}
+@media(max-width:820px){.panel{grid-template-columns:1fr}.left .n{font-size:64px}}
 </style></head><body>
 <div class="sample">SAMPLE NUMBERS. This is a draft look, not real data.</div>
-<main><h2>Ensemble in numbers</h2>
-<p class="lead">Totals from people who chose to share.</p>
-<div class="row">
-<div class="panel"><h3>Sends by gesture</h3>
-<div class="bar"><span>Thumbs up</span><div class="track"><div class="fill" style="width:78%"></div></div><span>2,480</span></div>
-<div class="bar"><span>Pinch</span><div class="track"><div class="fill" style="width:52%"></div></div><span>1,650</span></div>
-<div class="bar"><span>Open palm</span><div class="track"><div class="fill" style="width:36%"></div></div><span>1,140</span></div>
-<div class="bar"><span>Other</span><div class="track"><div class="fill" style="width:13%"></div></div><span>40</span></div></div>
-<div>
-<div class="stat"><span>Installs</span><b>1,240</b></div>
-<div class="stat"><span>Unique users</span><b>860</b></div>
-<div class="stat"><span>Hours used hands-free</span><b>312</b></div>
-<div class="stat"><span>Minutes narrated</span><b>9,800</b></div>
-<div class="stat"><span>Sessions it was used in</span><b>2,150</b></div>
-<div class="stat"><span>A number with no data</span><b style="font-size:16px;color:#888">not enough data yet</b></div></div></div>
-<p class="note">Numbers come from people who chose to share.</p></main></body></html>
+<main><h2>Ensemble in numbers</h2><p class="lead">Totals from people who chose to share.</p>
+<div class="panel"><div class="left"><div class="eyebrow">Sends by gesture</div><div class="n" data-n="sends"></div><div class="l">messages sent with a thumbs-up</div>
+<div class="pair"><div><div class="n" data-n="installs"></div><div class="l">installs</div></div><div><div class="n" data-n="users"></div><div class="l">unique users</div></div></div>
+<div class="stage"><img class="poster" src="../assets/posters/send.webp" alt=""><div class="scene" data-scene="send"></div></div></div>
+<div class="right">
+<div class="m"><div class="stage"><img class="poster" src="../assets/posters/look.webp" alt=""><div class="scene" data-scene="look"></div></div><div><div class="eyebrow">Look</div><div class="n" data-n="sessions"></div><div class="l">sessions it was used in</div></div><div class="bar"><i data-bar="sessions"></i></div></div>
+<div class="m"><div class="stage"><img class="poster" src="../assets/posters/dictate.webp" alt=""><div class="scene" data-scene="dictate"></div></div><div><div class="eyebrow">Talk</div><div class="n" data-n="minutes"></div><div class="l">minutes narrated</div></div><div class="bar"><i data-bar="hours"></i></div></div>
+<div class="m"><div class="stage"><img class="poster" src="../assets/posters/scroll.webp" alt=""></div><div><div class="eyebrow">Hands-free</div><div class="n" data-n="hours"></div><div class="l">hours used hands-free</div></div><div class="bar"><i data-bar="hours"></i></div></div>
+</div></div>
+<p class="foot">A number with no data reads <span class="empty">not enough data yet</span>. Numbers come from people who chose to share.</p></main>
+<script type="module" src="looks.js"></script></body></html>
