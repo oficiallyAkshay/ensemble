@@ -38,7 +38,7 @@
 .nx-small { margin: 10px 0 0; font-size: 14px; line-height: 1.5; color: #525252; }
 
 /* a number that is not read yet says so in small gray type, never 0 */
-.nx .nodata { font: 500 15px/1.3 var(--e-display); letter-spacing: -0.01em; white-space: normal; color: #6f6d66; }
+.nx .nx-v.nodata { font: 500 15px/1.3 var(--e-display); letter-spacing: -0.01em; white-space: normal; color: #6f6d66; }
 /* nothing read at all: the send window holds the one sentence, the others keep their label */
 html[data-state="empty"] .nx-reach,
 html[data-state="empty"] .nx-win:not(.nx-w-send) .nx-v { display: none; }

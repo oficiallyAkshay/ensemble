@@ -71,3 +71,8 @@ test('the page loads the block from docs/assets, the folder the site publish cop
   assert.equal(files.length, 2);
   for (const f of files) assert.ok(f.startsWith('assets/') && existsSync(new URL('../../' + f, import.meta.url)), f);
 });
+
+test('an unread number keeps its small size on a phone, where the main window sets a very large one', () => {
+  const css = readFileSync(new URL('./numbers.css', import.meta.url), 'utf8');
+  assert.match(css, /^\.nx \.nx-v\.nodata \{ font: 500 15px/m);
+});
