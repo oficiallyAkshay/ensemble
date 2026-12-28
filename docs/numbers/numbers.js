@@ -1,5 +1,5 @@
 // The numbers block: the site's head turns to each of four number windows. Totals come from a static public file; the site holds no key.
-import { short, totals } from '../assets/numbers/format.mjs';
+import { paintReach, short, totals } from '../assets/numbers/format.mjs';
 
 // The file sits on the footfall branch of the Footfall repository. Nothing about the visitor is sent: no cookies, no referrer, no credentials.
 const FILE = 'https://raw.githubusercontent.com/oficiallyAkshay/footfall/footfall/products/ensemble.json';
@@ -17,6 +17,7 @@ function paint() {
     el.textContent = short(v);
     el.classList.toggle('nodata', v === null || v === undefined);
   }
+  paintReach(sec.querySelector('.nx-reach'), RAW);
   root.dataset.state = Object.values(RAW).some((v) => typeof v === 'number') ? 'full' : 'empty';
 }
 const empty = () => root.dataset.state === 'empty';
