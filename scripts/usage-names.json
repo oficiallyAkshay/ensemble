@@ -10,6 +10,7 @@
     "camera_height",
     "camera_width",
     "chk",
+    "diag_schema",
     "focus_moves",
     "gesture_peace_attempted",
     "gesture_peace_succeeded",

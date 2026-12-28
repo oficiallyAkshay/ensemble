@@ -1,0 +1,1 @@
+The app can now send a small fault report holding only a cause class and a code place, at most once an hour for each class, and the daily report says which fault version it uses; both stop when sharing is off.

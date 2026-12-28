@@ -49,6 +49,13 @@ final class UsageReporter {
         return String(decoding: data, as: UTF8.self)
     }
 
+    /// Sends one fault report (docs/telemetry.md). The tracker refuses it while sharing is off, for a bad place and
+    /// inside the hour for that class. A failed send is dropped, not kept.
+    func reportFault(_ cause: FaultCause, place: String) {
+        guard Self.isConfigured, let body = tracker.faultBody(cause: cause, place: place, writeKey: usageWriteKey) else { return }
+        Task { _ = await post(body) }
+    }
+
     private func check(force: Bool = false) {
         guard Self.isConfigured, !sending else { return }
         let days = tracker.daysToSend(force: force)

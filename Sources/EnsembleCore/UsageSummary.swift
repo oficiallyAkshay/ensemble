@@ -10,6 +10,8 @@ public enum UsagePolicy {
     public static let sharingDefault = true
     public static let eventName = "daily_summary"
     public static let schemaVersion = 1
+    /// The version of the fault event that goes with this report (FaultPolicy).
+    public static let diagSchema = 1
     /// How often the app looks for a summary to send, and how long a summary that could not be sent is kept.
     public static let checkInterval: TimeInterval = 3600
     public static let keepDays = 7
@@ -108,7 +110,7 @@ public enum UsageAllowlist {
     static let fixed: Set<String> = [
         "app_version", "macos_version", "schema_version", "launches", "active_minutes", "focus_moves",
         "camera_width", "camera_height", "camera_fps", "chk", "new_install", "narrated_minutes", "hands_free_minutes",
-        "sessions_used", "$process_person_profile", "$geoip_disable",
+        "sessions_used", "diag_schema", "$process_person_profile", "$geoip_disable",
     ]
 
     /// Every name a summary can carry: the fixed ones, and one count for each gesture, send refusal and safety stop.
@@ -169,6 +171,7 @@ public enum UsageSummary {
             "app_version": .text(appVersion),
             "macos_version": .text(macOSVersion),
             "schema_version": .int(UsagePolicy.schemaVersion),
+            "diag_schema": .int(UsagePolicy.diagSchema),
             "launches": .int(day.launches),
             "active_minutes": .int(day.activeSeconds / 60),
             "$process_person_profile": .flag(false),
