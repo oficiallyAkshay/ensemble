@@ -40,10 +40,14 @@ import Testing
     @Test func aClassIsReportedAtMostOnceAnHour() {
         var limiter = FaultLimiter()
         let t = Date(timeIntervalSince1970: 1_000_000)
-        #expect(limiter.allow(.crash, at: t))
-        #expect(!limiter.allow(.crash, at: t.addingTimeInterval(3599)))
-        #expect(limiter.allow(.loop, at: t.addingTimeInterval(10)))
-        #expect(limiter.allow(.crash, at: t.addingTimeInterval(3600)))
+        let first = limiter.allow(.crash, at: t)
+        let again = limiter.allow(.crash, at: t.addingTimeInterval(3599))
+        let other = limiter.allow(.loop, at: t.addingTimeInterval(10))
+        let later = limiter.allow(.crash, at: t.addingTimeInterval(3600))
+        #expect(first)
+        #expect(!again)
+        #expect(other)
+        #expect(later)
     }
 
     @MainActor @Test func offSendsNothingAndTheTrackerLimitsTheHour() throws {
