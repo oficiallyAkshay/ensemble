@@ -10,3 +10,7 @@ node_modules/
 __pycache__/
 *.pyc
 Assets/AppIcon.iconset/
+
+# 3D scene files copied for the local site preview
+docs/assets/3d/*
+!docs/assets/3d/LICENSES.txt

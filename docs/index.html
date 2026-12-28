@@ -160,6 +160,27 @@
   .wave { display: flex; gap: 8px; align-items: center; height: 56px; margin-top: 18px; }
   .wave i { width: 10px; border-radius: 999px; background: var(--g); display: block; height: var(--h); }
 
+
+  /* ---- the numbers: totals from people who chose to share, read from a static public file (assets/numbers/numbers.js) ---- */
+  .nums { position: relative; max-width: 1280px; margin-inline: auto; padding: clamp(56px, 8vw, 110px) var(--gut) 0; }
+  .nums-head .ens-chip { background: #fff; font-size: 14px; padding: 8px 14px; box-shadow: 0 6px 16px rgba(80, 60, 160, 0.12); }
+  .nums h2 { margin: 18px 0 0; font: 700 clamp(40px, 6.2vw, 96px)/0.92 var(--e-display); letter-spacing: -0.05em; text-wrap: balance; }
+  .nums-lede { margin: 14px 0 0; max-width: 30em; font-size: clamp(17px, 1.6vw, 21px); line-height: 1.45; color: #404040; letter-spacing: -0.01em; text-wrap: pretty; }
+  .nums .n { display: block; font: 700 clamp(44px, 6vw, 88px)/0.95 var(--e-display); letter-spacing: -0.05em; }
+  .nums .n.nodata { font-size: clamp(20px, 2.2vw, 28px); letter-spacing: -0.03em; line-height: 1.15; color: #737373; }
+  .nums .l { display: block; margin-top: 6px; font-size: 16px; color: #404040; letter-spacing: -0.01em; }
+  .nums .eyebrow { display: block; margin-bottom: 10px; font: 500 14px var(--e-mono); letter-spacing: 0.1em; color: #404040; text-transform: uppercase; }
+  .reach { margin-top: clamp(24px, 3vw, 40px); display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(20px, 3vw, 40px); padding: clamp(24px, 3vw, 40px); border-radius: 20px; background: #faf9f5; box-shadow: 0 0 0 1px rgba(10, 10, 10, 0.08), 0 30px 60px -20px rgba(40, 30, 90, 0.3); }
+  .reach .n { background: linear-gradient(95deg, #d6336c 0%, #b23bc4 38%, #6a46e8 68%, #2f5fe0 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: 0.06em; }
+  .reach .n.nodata { background: none; color: #737373; }
+  .num-grid { margin-top: clamp(20px, 3vw, 40px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 40px); }
+  .num-grid .card3d { aspect-ratio: 16 / 10; }
+    .num-grid .sub { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(10, 10, 10, 0.1); }
+  .num-grid .sub .n { font-size: clamp(28px, 3vw, 40px); }
+  .num-grid .sub .n.nodata { font-size: 18px; }
+  .nums-foot { margin: 28px 0 0; max-width: 40em; font-size: 14.5px; line-height: 1.5; color: #404040; }
+  @media (max-width: 820px) { .reach, .num-grid { grid-template-columns: 1fr; } }
+
   /* ---- spread 4: download ---- */
   /* The circle starts 18px down, the drift lifts it at most 18px, so it never rises above the section into the gallery; the margin keeps a clear gap below the last vignette. */
   .dl { position: relative; margin-top: clamp(24px, 4vw, 56px); padding: clamp(70px, calc(10 * var(--u)), 150px) 0 0; }
@@ -433,6 +454,25 @@
   </div>
 </section>
 
+<section class="nums" id="numbers" aria-labelledby="nums-h">
+  <div class="nums-head reveal"><span class="ens-chip">In numbers</span>
+    <h2 id="nums-h">Ensemble, counted.</h2>
+    <p class="nums-lede">Totals only, from people who chose to share. A number with no data yet says so.</p></div>
+  <div class="reach reveal">
+    <div><span class="eyebrow">Reach</span><span class="n" data-n="installs">not enough data yet</span><span class="l">installs</span></div>
+    <div><span class="eyebrow">&nbsp;</span><span class="n" data-n="users">not enough data yet</span><span class="l">unique users</span></div>
+  </div>
+  <div class="num-grid">
+    <div class="cell reveal"><div class="card3d" role="img" aria-label="A 3D head turns to look at a Claude window."><img class="poster" src="assets/posters/look.webp" alt="" width="640" height="400" loading="lazy" decoding="async" onerror="this.remove()"><div class="scene" data-scene="look"></div></div>
+      <span class="eyebrow" style="margin-top:18px">Look</span><span class="n" data-n="sessions">not enough data yet</span><span class="l">sessions it was used in</span></div>
+    <div class="cell reveal"><div class="card3d" role="img" aria-label="A 3D hand pinches twice beside a Claude window and the message types in."><img class="poster" src="assets/posters/dictate.webp" alt="" width="640" height="400" loading="lazy" decoding="async" onerror="this.remove()"><div class="scene" data-scene="dictate"></div></div>
+      <span class="eyebrow" style="margin-top:18px">Talk</span><span class="n" data-n="minutes">not enough data yet</span><span class="l">minutes narrated</span><div class="sub"><span class="n" data-n="hours">not enough data yet</span><span class="l">hours used hands-free</span></div></div>
+    <div class="cell reveal"><div class="card3d" role="img" aria-label="A 3D hand makes a thumbs-up beside a Claude window and the message sends."><img class="poster" src="assets/posters/send.webp" alt="" width="640" height="400" loading="lazy" decoding="async" onerror="this.remove()"><div class="scene" data-scene="send"></div></div>
+      <span class="eyebrow" style="margin-top:18px">Send</span><span class="n" data-n="sends">not enough data yet</span><span class="l">sends by gesture</span></div>
+  </div>
+  <p class="nums-foot">These numbers come from people who chose to share. They are totals: nobody is named and nothing about one person is shown. Big numbers are rounded down to k (thousands) and m (millions).</p>
+</section>
+
 <section class="dl" id="download" aria-labelledby="dl">
   <i class="blob d1" aria-hidden="true"></i>
   <div class="app-icon shadowed" aria-hidden="true"><img src="live/icon.png" alt="" width="320" height="320" loading="lazy" decoding="async"></div>
@@ -663,6 +703,7 @@
 })();
 </script>
 <script type="module" src="analytics.js"></script>
+<script type="module" src="assets/numbers/numbers.js"></script>
 <script type="module" src="assets/friends/friends.js"></script>
 </body>
 </html>
