@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-look="b" data-state="empty" lang="en">
+<html data-state="empty" lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -435,26 +435,8 @@
   </div>
 </section>
 
-<!-- numbers mock-up -->
+<!-- the numbers: totals read from a static public file by numbers/numbers.js -->
 <section class="nx" id="numbers" aria-label="How much Ensemble has been used">
-  <div class="nx-a">
-    <div class="nx-head reveal"><span class="ens-chip">So far</span><h2>Sent with a thumb.</h2></div>
-    <div class="nx-lead">
-      <div class="nx-hero"><span class="nx-big" data-n="sends" data-lead>214k</span><span class="nx-biglabel">messages, without touching a key</span><span class="nx-hold" aria-hidden="true"><i></i></span></div>
-      <figure class="shot"><div class="card3d" role="img" aria-label="A 3D hand holds a thumbs-up beside a Claude window until the island reads Sent."><img class="poster" src="assets/posters/send.webp" alt="" width="640" height="400" loading="lazy" decoding="async" onerror="this.remove()"><div class="scene" data-scene="send"></div></div></figure>
-    </div>
-    <div class="nx-pair">
-      <div class="nx-spread nx-talk">
-        <div class="nx-num"><span class="nx-mid" data-n="minutes">52.3k</span><span class="nx-midl">minutes talked</span></div>
-        <p class="nx-second"><b data-n="hours">9.2k</b> hours used hands-free</p>
-        <div class="card3d" role="img" aria-label="A 3D hand pinches twice beside a Claude window and the message types in."><img class="poster" src="assets/posters/dictate.webp" alt="" width="640" height="400" loading="lazy" decoding="async" onerror="this.remove()"><div class="scene" data-scene="dictate"></div></div>
-      </div>
-      <div class="nx-spread nx-look">
-        <div class="nx-num"><span class="nx-mid" data-n="sessions">18.6k</span><span class="nx-midl">sessions it was used in</span></div>
-        <div class="card3d desk" role="img" aria-label="A 3D head turns to face Claude windows on two monitors."><img class="poster" src="assets/posters/look.webp" alt="" width="640" height="400" loading="lazy" decoding="async" onerror="this.remove()"><div class="scene" data-scene="look"></div></div>
-      </div>
-    </div>
-  </div>
   <div class="nx-b">
     <div class="nx-head reveal"><span class="ens-chip">So far</span><h2>Look around.</h2></div>
     <div class="nx-stage">
@@ -463,34 +445,34 @@
         <div class="nx-mon nx-port">
         <div class="nx-win nx-w-min" data-win="minutes" tabindex="0">
           <div class="nx-bar" aria-hidden="true"><span class="nx-spark">&#10043;</span><span class="nx-title"></span></div>
-          <div class="nx-body"><span class="nx-v" data-n="minutes">52.3k</span><span class="nx-l">minutes talked</span></div>
+          <div class="nx-body"><span class="nx-v" data-n="minutes">not enough data yet</span><span class="nx-l">minutes talked</span></div>
           <div class="nx-comp" aria-hidden="true"><i></i></div>
         </div>
         <div class="nx-win nx-w-hrs" data-win="hours" tabindex="0">
           <div class="nx-bar" aria-hidden="true"><span class="nx-spark">&#10043;</span><span class="nx-title"></span></div>
-          <div class="nx-body"><span class="nx-v" data-n="hours">9.2k</span><span class="nx-l">hours used hands-free</span></div>
+          <div class="nx-body"><span class="nx-v" data-n="hours">not enough data yet</span><span class="nx-l">hours used hands-free</span></div>
           <div class="nx-comp" aria-hidden="true"><i></i></div>
         </div>
         </div>
         <div class="nx-mon nx-main">
         <div class="nx-win nx-w-send" data-win="sends" tabindex="0">
           <div class="nx-bar" aria-hidden="true"><i class="nx-lights"><b></b><b></b><b></b></i><span class="nx-spark">&#10043;</span><span class="nx-title"></span></div>
-          <div class="nx-body"><span class="nx-v" data-n="sends">214k</span><span class="nx-l">messages sent by gesture</span></div>
+          <div class="nx-body"><span class="nx-v" data-n="sends">not enough data yet</span><span class="nx-l">messages sent by gesture</span></div>
           <div class="nx-comp" aria-hidden="true"><i></i></div>
         </div>
         <div class="nx-win nx-w-ses" data-win="sessions" tabindex="0">
           <div class="nx-bar" aria-hidden="true"><span class="nx-spark">&#10043;</span><span class="nx-title"></span></div>
-          <div class="nx-body"><span class="nx-v" data-n="sessions">18.6k</span><span class="nx-l">sessions it was used in</span></div>
+          <div class="nx-body"><span class="nx-v" data-n="sessions">not enough data yet</span><span class="nx-l">sessions it was used in</span></div>
           <div class="nx-comp" aria-hidden="true"><i></i></div>
         </div>
         </div>
       </div>
     </div>
   </div>
-  <p class="nx-reach"><span><b>1.4k</b> installs</span><span><b>1.1k</b> unique users</span></p>
+  <p class="nx-reach"><span><b data-n="installs">not enough data yet</b> installs</span><span><b data-n="users">not enough data yet</b> unique users</span></p>
   <p class="nx-small">Totals from people who chose to share.</p>
 </section>
-<!-- /numbers mock-up -->
+<!-- /the numbers -->
 
 <section class="dl" id="download" aria-labelledby="dl">
   <i class="blob d1" aria-hidden="true"></i>
@@ -721,6 +703,7 @@
   if (document.readyState === 'complete') setTimeout(later, 600); else addEventListener('load', () => setTimeout(later, 600));
 })();
 </script>
+<script type="module" src="analytics.js"></script>
 <script type="module" src="assets/friends/friends.js"></script>
 <script type="module" src="numbers/numbers.js"></script>
 </body>

@@ -1,25 +1,31 @@
-// The numbers block of the mock-up: look A follows the page's own send scene, look B draws the site's head and turns it to each number.
-import { short, NO_DATA } from '../assets/numbers/format.mjs';
+// The numbers block: the site's head turns to each of four number windows. Totals come from a static public file; the site holds no key.
+import { short, totals } from '../assets/numbers/format.mjs';
 
-const RAW = { sends: 214000, minutes: 52300, hours: 9200, sessions: 18600 };
+// The file sits on the footfall branch of the Footfall repository. Nothing about the visitor is sent: no cookies, no referrer, no credentials.
+const FILE = 'https://raw.githubusercontent.com/oficiallyAkshay/footfall/footfall/products/ensemble.json';
+let RAW = {};
 const root = document.documentElement;
 const sec = document.getElementById('numbers');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const look = () => (root.dataset.look === 'b' ? 'b' : 'a');
-const empty = () => root.dataset.state === 'empty';
 const nums = [...sec.querySelectorAll('[data-n]')];
-const big = sec.querySelector('[data-lead]');
-const meter = sec.querySelector('.nx-hold i');
 if (reduce) root.classList.add('nx-still');
 
+// An unread number says so and never shows 0. With nothing read at all, the page holds its empty look.
 function paint() {
-  for (const el of nums) el.textContent = empty() ? (el.dataset.n === 'sends' ? NO_DATA : '') : short(RAW[el.dataset.n]);
+  for (const el of nums) {
+    const v = RAW[el.dataset.n];
+    el.textContent = short(v);
+    el.classList.toggle('nodata', v === null || v === undefined);
+  }
+  root.dataset.state = Object.values(RAW).some((v) => typeof v === 'number') ? 'full' : 'empty';
 }
+const empty = () => root.dataset.state === 'empty';
 
 // A count that starts a little under and lands on the true figure.
 const running = new Map();
 function countUp(el, ms = 900) {
   const n = RAW[el.dataset.n], t0 = performance.now();
+  if (typeof n !== 'number') return;
   cancelAnimationFrame(running.get(el));
   const step = (t) => {
     const k = Math.min(1, (t - t0) / ms);
@@ -28,52 +34,8 @@ function countUp(el, ms = 900) {
   };
   running.set(el, requestAnimationFrame(step));
 }
-const stopCounts = () => { running.forEach((id) => cancelAnimationFrame(id)); running.clear(); };
 
-/* ---- look A: the number follows the thumb in the page's send scene ---- */
-const sendEl = sec.querySelector('.nx-lead [data-scene="send"]');
-let phase = 'idle', raf = 0, leadSeen = false, wasSent = false, since = 0, seenT = null, moving = false;
-function follow(t) {
-  raf = requestAnimationFrame(follow);
-  const rec = (window.__scenes || []).find((r) => r.el === sendEl);
-  const st = rec && rec.inst && rec.state;
-  if (!since) since = t;
-  if (!st) {   // no scene (no WebGL or data saver): the count is timed instead
-    if (phase === 'armed' && t - since > 6000) { phase = 'done'; countUp(big, 1200); }
-    return;
-  }
-  // a still frame (phones, narrow windows) is one moment that never moves on: the figure and the full meter stay as they are
-  if (seenT !== null && st.t !== seenT) moving = true;
-  seenT = st.t;
-  if (!moving) return;
-  meter.style.transform = `scaleX(${st.sent ? 1 : st.hold})`;
-  if (phase === 'armed' && st.hold > 0 && st.hold < 0.6 && !st.sent) phase = 'holding';
-  if (phase === 'holding') {
-    if (st.sent || st.hold >= 1) { phase = 'done'; big.textContent = short(RAW.sends); tick(); }
-    else if (st.hold > 0) big.textContent = short(RAW.sends * (0.86 + 0.14 * st.hold));
-    else { phase = 'armed'; big.textContent = short(RAW.sends); }
-  } else if (phase === 'done' && st.sent && !wasSent) tick();
-  wasSent = st.sent;
-}
-function tick() { big.classList.remove('tick'); void big.offsetWidth; big.classList.add('tick'); }
-const leadIO = new IntersectionObserver((es) => {
-  leadSeen = es[es.length - 1].isIntersecting;
-  cancelAnimationFrame(raf); raf = 0;
-  if (leadSeen && !reduce && !empty()) { if (phase === 'idle') { phase = 'armed'; since = 0; } raf = requestAnimationFrame(follow); }
-}, { threshold: 0.15 });
-
-/* a hidden look holds no GL context; the page's loader rebuilds these when they are shown again */
-function releaseA() {
-  for (const rec of window.__scenes || []) {
-    if (!rec.el.closest('.nx-a') || !rec.inst) continue;
-    const c = rec.inst.canvas, gl = c.getContext('webgl2') || c.getContext('webgl');
-    rec.inst.destroy();
-    const x = gl && gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext();
-    rec.inst = null; clearInterval(rec.wait); rec.el.closest('.card3d').classList.remove('ready');
-  }
-}
-
-/* ---- look B: the site's head, built as scene3d.js builds it, seen from behind ---- */
+/* the site's head, built as scene3d.js builds it, seen from behind */
 const stage = sec.querySelector('.nx-stage'), host = sec.querySelector('.nx-gl');
 const wins = [...sec.querySelectorAll('.nx-win')];
 const winOf = (k) => wins.find((w) => w.dataset.win === k);
@@ -195,11 +157,11 @@ function runB() {
   if (reduce) stillDraw(); else loopId = requestAnimationFrame(frame);
 }
 async function showB() {
-  if (head || building || look() !== 'b') return;
+  if (head || building) return;
   building = true;
   try {
     const T = await loadThree();
-    if (look() === 'b' && !head) { head = makeHead(T); if (head.size()) Object.assign(pose, head.aim(winOf(cur))), head.draw(pose); }
+    if (!head) { head = makeHead(T); if (head.size()) Object.assign(pose, head.aim(winOf(cur))), head.draw(pose); }
   } catch (e) { console.warn('[numbers] no 3D head', e); }
   building = false; runB();
 }
@@ -217,18 +179,9 @@ for (const w of wins) {
   w.addEventListener('blur', free);
 }
 
-/* ---- switching look or state replays the entrance ---- */
-function reset() {
-  stopCounts(); paint();
-  phase = 'idle'; since = 0; seenT = null; moving = false; counted.clear(); cur = 'sends'; dwell = 0; held = null; heldUntil = 0;
-  meter.style.transform = '';
-  wins.forEach((w) => w.classList.toggle('on', w.dataset.win === cur));
-  if (look() === 'b') releaseA();
-  else if (head) { cancelAnimationFrame(loopId); head.destroy(); head = null; }
-  leadIO.disconnect(); stageIO.disconnect(); leadSeen = seenB = false;
-  if (look() === 'a') leadIO.observe(sec.querySelector('.nx-lead .card3d'));
-  else stageIO.observe(stage);
-}
-addEventListener('mock:change', reset);
-const start = () => setTimeout(reset, 0);
-if (document.readyState === 'complete') start(); else addEventListener('DOMContentLoaded', start);
+stageIO.observe(stage);
+paint();
+try {
+  const r = await fetch(FILE, { credentials: 'omit', referrerPolicy: 'no-referrer', priority: 'low' });
+  if (r.ok) { RAW = totals(await r.json()); counted.clear(); paint(); face(cur); }
+} catch { /* the file is not there yet or the network is down: the numbers stay at "not enough data yet" */ }
