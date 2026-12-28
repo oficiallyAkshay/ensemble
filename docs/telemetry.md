@@ -1,6 +1,6 @@
 # Anonymous usage report
 
-Ensemble sends one small report per day about how the app was used, so the owner can see which gestures work and which safety checks fire. It is on by default, shown once in the menu bar panel, and off with one switch.
+Ensemble sends one small report per day about how the app was used, so the owner can see which gestures work, which safety checks fire, how many installs there are and how much time the app saves. It is on by default, shown once in the menu bar panel, and off with one switch.
 
 ## Turn it off
 
@@ -25,6 +25,11 @@ Every property is a number, a flag or a short word (letters, digits, dot, dash, 
 | `gesture_<g>_attempted`, `gesture_<g>_succeeded` | For `<g>` in `pinch` (Talk), `thumbs_up` (Send), `scroll`, `peace`, `scissors`. Attempted is the gesture being recognised; succeeded is the action happening. A headphone press or Return is not counted as the gesture |
 | `sends_refused_<r>` | Sends refused, by `<r>`: `not_in_front`, `nothing_dictated`, `typed_or_clicked`, `empty_draft`, `claude_not_ready`, `other_microphone`, `busy`, `no_face`, `camera_covered`, `screen_locked`, `stop_unconfirmed`, `turned_off`, `other`. One send can show more than one notice, so these count notices |
 | `safety_stops_<s>` | Dictations the app ended itself, by `<s>`: `dead_man`, `standing_check`, `multiple_faces` (stays at zero while the face tracker finds one face), `no_face`, `camera_covered`, `other_microphone`, `typing_or_click`, `input_device_changed`, `sleep_or_lock`, `claude_quit` (the checks are described in [safety.md](safety.md)) |
+| `new_install` | `true` only in the report of an install's first day (and again after "Reset install id" or turning sharing off and on). The count of these by week is installs by week; the count of distinct ids is unique users |
+| `sends_by_<m>` | Sends that went through, by how they were triggered: `<m>` in `thumbs_up`, `headphone`, `return_key` |
+| `hands_free_minutes` | Minutes of dictation that the pinch started, not a headphone press |
+| `narrated_minutes` | Minutes of dictation in all, however it was started |
+| `sessions_used` | How many different Claude sessions you dictated into or sent to that day. A number only; no session name or id is kept past the count |
 | `chk` | A checksum, below |
 | `$process_person_profile` (false), `$geoip_disable` (true) | Tell PostHog not to build a person profile and not to look up a location |
 
