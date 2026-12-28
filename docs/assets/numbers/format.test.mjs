@@ -18,3 +18,18 @@ test('an unread number is not enough data, never 0', () => {
   assert.equal(short(NaN), 'not enough data yet');
   assert.equal(short(0), '0');
 });
+
+import { totals } from './format.mjs';
+
+test('totals reads a flat file and a file with a totals block', () => {
+  assert.equal(totals({ installs: 5, sends: 0 }).installs, 5);
+  assert.equal(totals({ totals: { users: 7 } }).users, 7);
+});
+
+test('totals leaves an unread number null, never 0', () => {
+  const t = totals({ installs: '12', users: -1, sends: NaN, hours: null });
+  for (const k of ['installs', 'users', 'sends', 'hours', 'minutes', 'sessions']) assert.equal(t[k], null);
+  assert.equal(totals(null).installs, null);
+  assert.equal(totals([]).installs, null);
+  assert.equal(totals({ sends: 0 }).sends, 0);
+});

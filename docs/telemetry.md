@@ -155,3 +155,5 @@ With one install none of the rules can fire, so a quiet monitor would look the s
 - `usage_analysis_failed`: the monitor log ends with its analysis-failure line twice in a row, so PostHog refused or failed the read on two runs (the same reader; the error text the analysis writes above each failure line does not break the run, a good run's result line does).
 
 The two feed alerts count kept events only when judging "has reported before", because the write key is public. They read a 60-day look-back (the rules and the report stay on the 14-day window with unchanged numbers), so a feed silent for more than 60 days looks like one that never reported and fires nothing. The read is newest first; if it reaches the 50000-row limit, neither feed alert fires and the summary line says older rows are missing.
+
+The numbers section of the letter reads one static public file (`products/ensemble.json` on the `footfall` branch of the Footfall repository) with a plain GET: no cookie, no referrer, no credential and nothing about the visitor is sent.
