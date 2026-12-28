@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html data-look="b" data-state="empty" lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -161,26 +161,6 @@
   .wave i { width: 10px; border-radius: 999px; background: var(--g); display: block; height: var(--h); }
 
 
-  /* ---- the numbers: totals from people who chose to share, read from a static public file (assets/numbers/numbers.js) ---- */
-  .nums { position: relative; max-width: 1280px; margin-inline: auto; padding: clamp(56px, 8vw, 110px) var(--gut) 0; }
-  .nums-head .ens-chip { background: #fff; font-size: 14px; padding: 8px 14px; box-shadow: 0 6px 16px rgba(80, 60, 160, 0.12); }
-  .nums h2 { margin: 18px 0 0; font: 700 clamp(40px, 6.2vw, 96px)/0.92 var(--e-display); letter-spacing: -0.05em; text-wrap: balance; }
-  .nums-lede { margin: 14px 0 0; max-width: 30em; font-size: clamp(17px, 1.6vw, 21px); line-height: 1.45; color: #404040; letter-spacing: -0.01em; text-wrap: pretty; }
-  .nums .n { display: block; font: 700 clamp(44px, 6vw, 88px)/0.95 var(--e-display); letter-spacing: -0.05em; }
-  .nums .n.nodata { font-size: clamp(20px, 2.2vw, 28px); letter-spacing: -0.03em; line-height: 1.15; color: #737373; }
-  .nums .l { display: block; margin-top: 6px; font-size: 16px; color: #404040; letter-spacing: -0.01em; }
-  .nums .eyebrow { display: block; margin-bottom: 10px; font: 500 14px var(--e-mono); letter-spacing: 0.1em; color: #404040; text-transform: uppercase; }
-  .reach { margin-top: clamp(24px, 3vw, 40px); display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(20px, 3vw, 40px); padding: clamp(24px, 3vw, 40px); border-radius: 20px; background: #faf9f5; box-shadow: 0 0 0 1px rgba(10, 10, 10, 0.08), 0 30px 60px -20px rgba(40, 30, 90, 0.3); }
-  .reach .n { background: linear-gradient(95deg, #d6336c 0%, #b23bc4 38%, #6a46e8 68%, #2f5fe0 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: 0.06em; }
-  .reach .n.nodata { background: none; color: #737373; }
-  .num-grid { margin-top: clamp(20px, 3vw, 40px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 40px); }
-  .num-grid .card3d { aspect-ratio: 16 / 10; }
-    .num-grid .sub { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(10, 10, 10, 0.1); }
-  .num-grid .sub .n { font-size: clamp(28px, 3vw, 40px); }
-  .num-grid .sub .n.nodata { font-size: 18px; }
-  .nums-foot { margin: 28px 0 0; max-width: 40em; font-size: 14.5px; line-height: 1.5; color: #404040; }
-  @media (max-width: 820px) { .reach, .num-grid { grid-template-columns: 1fr; } }
-
   /* ---- spread 4: download ---- */
   /* The circle starts 18px down, the drift lifts it at most 18px, so it never rises above the section into the gallery; the margin keeps a clear gap below the last vignette. */
   .dl { position: relative; margin-top: clamp(24px, 4vw, 56px); padding: clamp(70px, calc(10 * var(--u)), 150px) 0 0; }
@@ -227,6 +207,7 @@
   }
   @media (max-width: 480px) { .mini .mini-island { min-width: 0; } .mini-island .ens-hint { display: none; } }   /* the island must fit a phone screen */
 </style>
+<link rel="stylesheet" href="numbers/numbers.css">
 </head>
 <body>
 <div class="page">
@@ -454,24 +435,62 @@
   </div>
 </section>
 
-<section class="nums" id="numbers" aria-labelledby="nums-h">
-  <div class="nums-head reveal"><span class="ens-chip">In numbers</span>
-    <h2 id="nums-h">Ensemble, counted.</h2>
-    <p class="nums-lede">Totals only, from people who chose to share. A number with no data yet says so.</p></div>
-  <div class="reach reveal">
-    <div><span class="eyebrow">Reach</span><span class="n" data-n="installs">not enough data yet</span><span class="l">installs</span></div>
-    <div><span class="eyebrow">&nbsp;</span><span class="n" data-n="users">not enough data yet</span><span class="l">unique users</span></div>
+<!-- numbers mock-up -->
+<section class="nx" id="numbers" aria-label="How much Ensemble has been used">
+  <div class="nx-a">
+    <div class="nx-head reveal"><span class="ens-chip">So far</span><h2>Sent with a thumb.</h2></div>
+    <div class="nx-lead">
+      <div class="nx-hero"><span class="nx-big" data-n="sends" data-lead>214k</span><span class="nx-biglabel">messages, without touching a key</span><span class="nx-hold" aria-hidden="true"><i></i></span></div>
+      <figure class="shot"><div class="card3d" role="img" aria-label="A 3D hand holds a thumbs-up beside a Claude window until the island reads Sent."><img class="poster" src="assets/posters/send.webp" alt="" width="640" height="400" loading="lazy" decoding="async" onerror="this.remove()"><div class="scene" data-scene="send"></div></div></figure>
+    </div>
+    <div class="nx-pair">
+      <div class="nx-spread nx-talk">
+        <div class="nx-num"><span class="nx-mid" data-n="minutes">52.3k</span><span class="nx-midl">minutes talked</span></div>
+        <p class="nx-second"><b data-n="hours">9.2k</b> hours used hands-free</p>
+        <div class="card3d" role="img" aria-label="A 3D hand pinches twice beside a Claude window and the message types in."><img class="poster" src="assets/posters/dictate.webp" alt="" width="640" height="400" loading="lazy" decoding="async" onerror="this.remove()"><div class="scene" data-scene="dictate"></div></div>
+      </div>
+      <div class="nx-spread nx-look">
+        <div class="nx-num"><span class="nx-mid" data-n="sessions">18.6k</span><span class="nx-midl">sessions it was used in</span></div>
+        <div class="card3d desk" role="img" aria-label="A 3D head turns to face Claude windows on two monitors."><img class="poster" src="assets/posters/look.webp" alt="" width="640" height="400" loading="lazy" decoding="async" onerror="this.remove()"><div class="scene" data-scene="look"></div></div>
+      </div>
+    </div>
   </div>
-  <div class="num-grid">
-    <div class="cell reveal"><div class="card3d" role="img" aria-label="A 3D head turns to look at a Claude window."><img class="poster" src="assets/posters/look.webp" alt="" width="640" height="400" loading="lazy" decoding="async" onerror="this.remove()"><div class="scene" data-scene="look"></div></div>
-      <span class="eyebrow" style="margin-top:18px">Look</span><span class="n" data-n="sessions">not enough data yet</span><span class="l">sessions it was used in</span></div>
-    <div class="cell reveal"><div class="card3d" role="img" aria-label="A 3D hand pinches twice beside a Claude window and the message types in."><img class="poster" src="assets/posters/dictate.webp" alt="" width="640" height="400" loading="lazy" decoding="async" onerror="this.remove()"><div class="scene" data-scene="dictate"></div></div>
-      <span class="eyebrow" style="margin-top:18px">Talk</span><span class="n" data-n="minutes">not enough data yet</span><span class="l">minutes narrated</span><div class="sub"><span class="n" data-n="hours">not enough data yet</span><span class="l">hours used hands-free</span></div></div>
-    <div class="cell reveal"><div class="card3d" role="img" aria-label="A 3D hand makes a thumbs-up beside a Claude window and the message sends."><img class="poster" src="assets/posters/send.webp" alt="" width="640" height="400" loading="lazy" decoding="async" onerror="this.remove()"><div class="scene" data-scene="send"></div></div>
-      <span class="eyebrow" style="margin-top:18px">Send</span><span class="n" data-n="sends">not enough data yet</span><span class="l">sends by gesture</span></div>
+  <div class="nx-b">
+    <div class="nx-head reveal"><span class="ens-chip">So far</span><h2>Look around.</h2></div>
+    <div class="nx-stage">
+      <div class="nx-gl" aria-hidden="true"></div>
+      <div class="nx-wins">
+        <div class="nx-mon nx-port">
+        <div class="nx-win nx-w-min" data-win="minutes" tabindex="0">
+          <div class="nx-bar" aria-hidden="true"><span class="nx-spark">&#10043;</span><span class="nx-title"></span></div>
+          <div class="nx-body"><span class="nx-v" data-n="minutes">52.3k</span><span class="nx-l">minutes talked</span></div>
+          <div class="nx-comp" aria-hidden="true"><i></i></div>
+        </div>
+        <div class="nx-win nx-w-hrs" data-win="hours" tabindex="0">
+          <div class="nx-bar" aria-hidden="true"><span class="nx-spark">&#10043;</span><span class="nx-title"></span></div>
+          <div class="nx-body"><span class="nx-v" data-n="hours">9.2k</span><span class="nx-l">hours used hands-free</span></div>
+          <div class="nx-comp" aria-hidden="true"><i></i></div>
+        </div>
+        </div>
+        <div class="nx-mon nx-main">
+        <div class="nx-win nx-w-send" data-win="sends" tabindex="0">
+          <div class="nx-bar" aria-hidden="true"><i class="nx-lights"><b></b><b></b><b></b></i><span class="nx-spark">&#10043;</span><span class="nx-title"></span></div>
+          <div class="nx-body"><span class="nx-v" data-n="sends">214k</span><span class="nx-l">messages sent by gesture</span></div>
+          <div class="nx-comp" aria-hidden="true"><i></i></div>
+        </div>
+        <div class="nx-win nx-w-ses" data-win="sessions" tabindex="0">
+          <div class="nx-bar" aria-hidden="true"><span class="nx-spark">&#10043;</span><span class="nx-title"></span></div>
+          <div class="nx-body"><span class="nx-v" data-n="sessions">18.6k</span><span class="nx-l">sessions it was used in</span></div>
+          <div class="nx-comp" aria-hidden="true"><i></i></div>
+        </div>
+        </div>
+      </div>
+    </div>
   </div>
-  <p class="nums-foot">These numbers come from people who chose to share. They are totals: nobody is named and nothing about one person is shown. Big numbers are rounded down to k (thousands) and m (millions).</p>
+  <p class="nx-reach"><span><b>1.4k</b> installs</span><span><b>1.1k</b> unique users</span></p>
+  <p class="nx-small">Totals from people who chose to share.</p>
 </section>
+<!-- /numbers mock-up -->
 
 <section class="dl" id="download" aria-labelledby="dl">
   <i class="blob d1" aria-hidden="true"></i>
@@ -702,8 +721,7 @@
   if (document.readyState === 'complete') setTimeout(later, 600); else addEventListener('load', () => setTimeout(later, 600));
 })();
 </script>
-<script type="module" src="analytics.js"></script>
-<script type="module" src="assets/numbers/numbers.js"></script>
 <script type="module" src="assets/friends/friends.js"></script>
+<script type="module" src="numbers/numbers.js"></script>
 </body>
 </html>
