@@ -43,3 +43,23 @@ test('totals leaves an unread number null, never 0', () => {
   assert.equal(totals([]).installs, null);
   assert.equal(totals({ status: 'ok', usage: { messages_sent: 0 } }).sends, 0);
 });
+
+import { paintReach } from './format.mjs';
+
+test('a 0 for installs or users is unread: nobody is counted yet', () => {
+  const t = totals({ ...FILE, installs_sending: 0, adoption: { unique_users: 0 } });
+  assert.equal(t.installs, null);
+  assert.equal(t.users, null);
+  assert.equal(totals({ ...FILE, usage: { messages_sent: 0 } }).sends, 0);
+});
+
+test('an unread install or user count hides its number with its label, and an empty row hides whole', () => {
+  const span = (n) => ({ hidden: false, querySelector: () => ({ dataset: { n } }) });
+  const spans = [span('installs'), span('users')];
+  const row = { hidden: false, querySelectorAll: () => spans };
+  const hidden = (raw) => { paintReach(row, raw); return [row.hidden, ...spans.map((s) => s.hidden)]; };
+  assert.deepEqual(hidden({ installs: null, users: 3 }), [false, true, false]);
+  assert.deepEqual(hidden({ installs: 2, users: null }), [false, false, true]);
+  assert.deepEqual(hidden({ installs: 2, users: 3 }), [false, false, false]);
+  assert.deepEqual(hidden({}), [true, true, true]);
+});

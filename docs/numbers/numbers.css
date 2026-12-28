@@ -34,11 +34,11 @@
 /* reach and the only small print */
 .nx-reach { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: clamp(28px, 4vw, 48px) 0 0; font-size: 17px; color: #404040; letter-spacing: -0.01em; }
 .nx-reach b { font: 700 22px var(--e-display); letter-spacing: -0.035em; color: var(--e-ink); margin-right: 3px; }
+.nx-reach[hidden], .nx-reach [hidden] { display: none; }
 .nx-small { margin: 10px 0 0; font-size: 14px; line-height: 1.5; color: #525252; }
 
 /* a number that is not read yet says so in small gray type, never 0 */
 .nx .nodata { font: 500 15px/1.3 var(--e-display); letter-spacing: -0.01em; white-space: normal; color: #6f6d66; }
-.nx-reach .nodata { font-size: 17px; }
 /* nothing read at all: the send window holds the one sentence, the others keep their label */
 html[data-state="empty"] .nx-reach,
 html[data-state="empty"] .nx-win:not(.nx-w-send) .nx-v { display: none; }

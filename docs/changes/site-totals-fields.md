@@ -1,1 +1,1 @@
-The website reads its totals from the shared usage file, so installs, messages, minutes and hours can show.
+The website shows its totals from the shared usage file, and leaves off an install or user count that is 0 or not read.
