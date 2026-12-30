@@ -3,6 +3,41 @@
     <channel>
         <title>Ensemble</title>
         <item>
+            <title>0.2.68</title>
+            <pubDate>Wed, 30 Dec 2026 09:17:58 +0000</pubDate>
+            <sparkle:phasedRolloutInterval>86400</sparkle:phasedRolloutInterval>
+            <sparkle:version>684</sparkle:version>
+            <sparkle:shortVersionString>0.2.68</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.2</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description sparkle:format="markdown"><![CDATA[Changes since v0.2.67:
+
+- The usage report now goes out at most once an hour while the app runs, each report holding only what is new since the last, instead of once after the day ends.
+- Move the Spillproof step to v0.3.14
+- Move the Spillproof step to v0.3.13
+- Move the Spillproof step to v0.3.10
+- Move the Spillproof step to v0.3.9
+- Move the Spillproof step to v0.3.6
+- Move the Spillproof step to v0.3.5
+- Move the Spillproof step to v0.3.4
+- On a phone, the website's numbers block shows a number that is not read yet in small letters inside its card.
+- The website's numbers block now loads its style and script on the live site.
+- The website shows its totals from the shared usage file, and leaves off an install or user count that is 0 or not read.
+- The website shows its numbers in a head that turns to each number, read from people who chose to share.
+- The website now shows a numbers section with installs, users, sessions, narrated minutes, hands-free hours and gesture sends, read from a shared public file.
+]]></description>
+            <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.68/Ensemble-0.2.68.dmg" length="6296866" type="application/octet-stream" sparkle:edSignature="KuYcqXxWuHcBl6njU+mg/PqnweYxfarZErWFK3mhsi947OcVQssZbWQIpTw2j69s8tjJHq2ZQqJEtbgGO9zeDA=="/>
+            <sparkle:deltas>
+                <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.68/Ensemble684-669.delta" sparkle:deltaFrom="669" length="162646" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="468432" sparkle:deltaFromSparkleLocales="Base" sparkle:edSignature="ZY/BIJPtZcr/VjRX7e8zqgsrEWBkq46vt0mbX7wP7anSWOSb/3mrO+qimUI7m+75uG7peu7mrH0IA+k14TJyAQ=="/>
+            </sparkle:deltas>
+            <whatsNew>sparkles | Move the Spillproof step to v0.3.14 | Move the Spillproof step to v0.3.14
+wand.and.stars | Move the Spillproof step to v0.3.13 | Move the Spillproof step to v0.3.13
+hand.raised | Move the Spillproof step to v0.3.10 | Move the Spillproof step to v0.3.10
+gearshape | Move the Spillproof step to v0.3.9 | Move the Spillproof step to v0.3.9
+bolt | Move the Spillproof step to v0.3.6 | Move the Spillproof step to v0.3.6
+</whatsNew>
+        </item>
+        <item>
             <title>0.2.67</title>
             <pubDate>Mon, 28 Dec 2026 02:20:14 +0000</pubDate>
             <sparkle:phasedRolloutInterval>86400</sparkle:phasedRolloutInterval>
@@ -10,11 +45,7 @@
             <sparkle:shortVersionString>0.2.67</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.2</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Changes since v0.2.66:
-
-- The app can now send a small fault report holding only a cause class and a code place, at most once an hour for each class, and the daily report says which fault version it uses; both stop when sharing is off.
-]]></description>
-            <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.67/Ensemble-0.2.67.dmg" length="6286294" type="application/octet-stream" sparkle:edSignature="UQUAt9lPtAX/X7xgVKM+LYYEkDaq5rkJDwHmxA3C0zMH1zO1uPTHZbkPq52/yS9gXqvNxfVOtG2J3kaLzdUbAg=="/>
+            <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.68/Ensemble-0.2.67.dmg" length="6286294" type="application/octet-stream" sparkle:edSignature="UQUAt9lPtAX/X7xgVKM+LYYEkDaq5rkJDwHmxA3C0zMH1zO1uPTHZbkPq52/yS9gXqvNxfVOtG2J3kaLzdUbAg=="/>
             <sparkle:deltas>
                 <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.67/Ensemble669-668.delta" sparkle:deltaFrom="668" length="157074" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="468432" sparkle:deltaFromSparkleLocales="Base" sparkle:edSignature="vmhMnnV8ZUmRW9ErMNI7+otL4pEupc9M7jV1Pc8R1A2DENuOBRX3MwXjtKwDOZQSRcvLHM0+O4Fss96BnHHnBg=="/>
             </sparkle:deltas>
@@ -40,25 +71,6 @@ wand.and.stars | Name the two large model files | Name the two large model files
 hand.raised | Move the Spillproof step to the | Move the Spillproof step to the new v0.3.3 commit
 gearshape | Move the Spillproof step to v0.3.3 | Move the Spillproof step to v0.3.3
 bolt | Move the Spillproof step to v0.3.2 | Move the Spillproof step to v0.3.2
-</whatsNew>
-        </item>
-        <item>
-            <title>0.2.65</title>
-            <pubDate>Sun, 27 Dec 2026 07:06:28 +0000</pubDate>
-            <sparkle:phasedRolloutInterval>86400</sparkle:phasedRolloutInterval>
-            <sparkle:version>661</sparkle:version>
-            <sparkle:shortVersionString>0.2.65</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.2</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.66/Ensemble-0.2.65.dmg" length="6277266" type="application/octet-stream" sparkle:edSignature="orInIHwY3UVz4Ae5TJaARldTb5xR3Ff4aRDlMr2qe1MbLEuLVvL3qAlR+aUEDVwW4N9Tr2kE4ZzJFYt9T6LPAw=="/>
-            <sparkle:deltas>
-                <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.65/Ensemble661-654.delta" sparkle:deltaFrom="654" length="72890" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="468432" sparkle:deltaFromSparkleLocales="Base" sparkle:edSignature="227Y9/51Wt23tlHlDHmJjIEuQ9f9A2DUmDs1DwCynyYsaxama5hbFZ2xfaj3vt6sMqFA9d8yRGuQWYOrGqQTCw=="/>
-            </sparkle:deltas>
-            <whatsNew>sparkles | Clear current-file Spillproof finds | Clear current-file Spillproof finds
-wand.and.stars | Move the Spillproof step to v0.3.1 | Move the Spillproof step to v0.3.1
-hand.raised | Run no full test suite on | Run no full test suite on a development machine
-gearshape | Move the Spillproof step to v0.3.0 | Move the Spillproof step to v0.3.0
-bolt | Bump @playwright/test from 1.65.1 to 1.66.0 | Bump @playwright/test from 1.65.1 to 1.66.0 in /docs/live/test/browsers
 </whatsNew>
         </item>
     </channel>
