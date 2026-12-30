@@ -27,7 +27,7 @@ import Testing
         t.count(.launch)
         rig.advance(days: 1); t.count(.launch)
         rig.advance(days: 1)
-        let days = t.daysToSend(force: true)
+        let days = t.daysToSend()
         #expect(days.map(\.newInstall) == [true, false])
     }
 
@@ -42,9 +42,8 @@ import Testing
     @Test func aNewDayClosesTheOneBefore() {
         let rig = Rig(); let t = rig.tracker()
         t.count(.launch); t.count(.gestureAttempted(.pinch)); t.count(.gestureSucceeded(.pinch))
-        #expect(t.daysToSend(force: true).isEmpty)          // today is never sent
         rig.advance(days: 1)
-        let days = t.daysToSend(force: true)
+        let days = t.daysToSend()
         #expect(days.map(\.day) == ["2026-10-14"])
         #expect(days.first?.launches == 1)
         #expect(days.first?.gesturesSucceeded["pinch"] == 1)
@@ -57,54 +56,163 @@ import Testing
                              calendar: rig.calendar, now: { rig.date })
         t.count(.launch)
         rig.advance(days: 1)
-        #expect(t.daysToSend(force: true).isEmpty)           // a finished day waits for the notice
+        #expect(t.daysToSend().isEmpty)           // a finished day waits for the notice
         t.setDisclosed(true)
-        #expect(t.daysToSend(force: true).map(\.day) == ["2026-10-14"])
+        #expect(t.daysToSend().map(\.day) == ["2026-10-14"])
     }
 
     @Test func aDayWithNothingInItIsNotReported() {
         let rig = Rig(); let t = rig.tracker()
         t.count(.focusMoved)
         rig.advance(days: 1)
-        #expect(t.daysToSend(force: true).isEmpty)
+        #expect(t.daysToSend().isEmpty)
     }
 
     @Test func aSentDayIsNotSentAgain() {
         let rig = Rig(); let t = rig.tracker()
         t.count(.launch)
         rig.advance(days: 1)
-        let day = t.daysToSend(force: true)[0].day
-        t.markSent(day)
-        #expect(t.daysToSend(force: true).isEmpty)
+        t.markSent(t.daysToSend()[0])
+        #expect(t.daysToSend().isEmpty)
         // Counting resumes on the new day and a later day is reported; the sent one stays gone.
         t.count(.launch)
         rig.advance(days: 1)
-        #expect(t.daysToSend(force: true).map(\.day) == ["2026-10-15"])
+        #expect(t.daysToSend().map(\.day) == ["2026-10-15"])
     }
 
-    @Test func aFailedSendIsAskedForAgainAtTheNextHourlyCheck() {
+    @Test func twoHourlySendsInOneDayAddUpToTheDay() {
+        let rig = Rig(); let t = rig.tracker()
+        t.count(.launch); t.count(.gestureAttempted(.pinch)); t.count(.sessionUsed(key: 1))
+        t.count(.dictated(seconds: 90, byGesture: true))
+        let first = t.daysToSend()                           // today, the same day
+        #expect(first.map(\.day) == ["2026-10-14"])
+        t.markSent(first[0])
+
+        t.count(.gestureSucceeded(.pinch)); t.count(.sessionUsed(key: 1)); t.count(.sessionUsed(key: 2))
+        t.count(.dictated(seconds: 40, byGesture: true))
+        rig.advance(seconds: UsagePolicy.sendInterval - 1)
+        #expect(t.daysToSend().isEmpty)                      // at most once an hour
+        rig.advance(seconds: 1)
+        let second = t.daysToSend()
+        #expect(second.count == 1)
+        t.markSent(second[0])
+
+        let parts = first + second
+        #expect(parts.map(\.launches) == [1, 0])
+        #expect(parts.map(\.newInstall) == [true, false])
+        #expect(parts.map { $0.gesturesAttempted["pinch"] ?? 0 } == [1, 0])
+        #expect(parts.map { $0.gesturesSucceeded["pinch"] ?? 0 } == [0, 1])
+        #expect(parts.map(\.sessionKeys.count) == [1, 1])     // session 1 is counted once
+        #expect(parts.map { $0.narratedSeconds / 60 } == [1, 1])   // 130 seconds are 2 minutes
+        #expect(t.todaySoFar.launches == 1)                  // the day itself keeps its counts
+        #expect(t.unsentToday.launches == 0)
+
+        rig.advance(hours: 2)
+        #expect(t.daysToSend().isEmpty)                      // nothing new, nothing sent
+    }
+
+    @Test func aFailedSendKeepsItsCounts() {
         let rig = Rig(); let t = rig.tracker()
         t.count(.launch)
-        rig.advance(days: 1)
-        #expect(t.daysToSend().count == 1)                   // the launch check; the send fails and nothing is marked
+        #expect(t.daysToSend().count == 1)                   // the send fails and nothing is marked
+        t.count(.focusMoved)
         rig.advance(seconds: 60)
-        #expect(t.daysToSend().isEmpty)                      // no tight retry loop
-        rig.advance(seconds: UsagePolicy.checkInterval)
-        #expect(t.daysToSend().count == 1)                   // the next hourly check asks again
+        #expect(t.daysToSend().isEmpty)                      // no tight retry loop, also after a relaunch
+        #expect(rig.tracker().daysToSend().isEmpty)
+        rig.advance(seconds: UsagePolicy.sendInterval)
+        let again = rig.tracker().daysToSend()               // unsent counts go at a later launch
+        #expect(again.map(\.launches) == [1])
+        #expect(again.map(\.focusMoves) == [1])
         rig.advance(seconds: -7_200)
         #expect(t.daysToSend().count == 1)                   // a clock set back does not stall the checks
+    }
+
+    @Test func nothingIsCountedTwiceAcrossMidnight() {
+        let rig = Rig(); let t = rig.tracker()
+        t.count(.launch); t.count(.focusMoved)
+        t.markSent(t.daysToSend()[0])
+        t.count(.focusMoved)                                 // after the send, before midnight
+        rig.advance(days: 1)
+        t.count(.launch)
+        let parts = t.daysToSend()
+        #expect(parts.map(\.day) == ["2026-10-14", "2026-10-15"])
+        #expect(parts.map(\.launches) == [0, 1])
+        #expect(parts.map(\.focusMoves) == [1, 0])
+        #expect(parts.map(\.newInstall) == [false, false])
+        parts.forEach(t.markSent)
+        rig.advance(hours: 2)
+        #expect(t.daysToSend().isEmpty)
+
+        rig.advance(days: -1, hours: -2); t.count(.focusMoved)   // the clock set back to the day already sent
+        rig.advance(hours: 2)
+        let back = t.daysToSend()
+        #expect(back.map(\.launches) == [0] && back.map(\.focusMoves) == [1])
+    }
+
+    @Test func sessionKeysAreNotKeptOnceTheirDayIsSent() throws {
+        let rig = Rig(); let t = rig.tracker()
+        func stored() throws -> String {
+            String(decoding: try #require(rig.defaults.data(forKey: "usageLedger")), as: UTF8.self)
+        }
+        t.count(.launch); t.count(.sessionUsed(key: 987_654_321))
+        t.markSent(t.daysToSend()[0])
+        #expect(try stored().contains("987654321"))          // still today: needed to count the session once
+        rig.advance(days: 1); t.count(.launch)
+        _ = t.daysToSend()
+        #expect(try !stored().contains("987654321"))
+    }
+
+    @Test func aSendInTheAirWhenSharingGoesOffLeavesNothing() {
+        let rig = Rig(); let t = rig.tracker()
+        t.count(.launch)
+        let part = t.daysToSend()[0]
+        t.setSharing(false); t.setSharing(true)
+        t.markSent(part)
+        t.count(.launch)
+        #expect(t.unsentToday.launches == 1)
+    }
+
+    @Test func aLedgerFromBeforeHourlySendsGoesOutOnce() {
+        let rig = Rig()
+        let old = """
+        {"today":{"day":"2026-10-14","launches":2},"finished":[{"day":"2026-10-12","launches":1,"newInstall":true}],"lastSent":"2026-10-11"}
+        """
+        rig.defaults.set(Data(old.utf8), forKey: "usageLedger")
+        let t = rig.tracker()
+        let parts = t.daysToSend()
+        #expect(parts.map(\.day) == ["2026-10-12", "2026-10-14"])
+        #expect(parts.map(\.launches) == [1, 2])
+        parts.forEach(t.markSent)
+        rig.advance(hours: 2)
+        #expect(rig.tracker().daysToSend().isEmpty)
+    }
+
+    @Test func eventsOfOneDayHaveTheirOwnTimestamps() throws {
+        let rig = Rig(); let t = rig.tracker()
+        func stamp(_ day: UsageDay) throws -> String {
+            let json = try #require(JSONSerialization.jsonObject(with: t.requestBody(for: day, writeKey: "k")) as? [String: Any])
+            return try #require(json["timestamp"] as? String)
+        }
+        t.count(.launch)
+        let first = t.daysToSend()[0]
+        #expect(try stamp(first) == "2026-10-14T12:00:00Z")
+        t.markSent(first)
+        t.count(.launch)
+        #expect(try stamp(t.unsentToday) == "2026-10-14T12:00:01Z")
+        t.resetInstallID()                                   // the number must not link the new id to the old
+        #expect(try stamp(t.unsentToday) == "2026-10-14T12:00:00Z")
     }
 
     @Test func aSummaryOlderThanSevenDaysIsDropped() {
         let rig = Rig(); let t = rig.tracker()
         t.count(.launch)                                     // 2026-10-14
         rig.advance(days: 8)                                 // on the 22nd the 14th is 8 days old
-        #expect(t.daysToSend(force: true).isEmpty)
+        #expect(t.daysToSend().isEmpty)
 
         let seven = Rig(); let u = seven.tracker()
         u.count(.launch)
         seven.advance(days: 7)
-        #expect(u.daysToSend(force: true).count == 1)        // exactly 7 days old is still kept
+        #expect(u.daysToSend().count == 1)        // exactly 7 days old is still kept
     }
 
     @Test func offDeletesEverythingAndRecordsNothing() throws {
@@ -117,9 +225,9 @@ import Testing
         t.setSharing(false)
         #expect(rig.defaults.data(forKey: "usageLedger") == nil)
         #expect(rig.defaults.string(forKey: "usageInstallID") == nil)
-        t.count(.launch); t.activeTick(); t.activeTick(); t.flush(); t.markSent("2026-10-14"); t.resetInstallID()
+        t.count(.launch); t.activeTick(); t.activeTick(); t.flush(); t.markSent(UsageDay(day: "2026-10-14")); t.resetInstallID()
         rig.advance(days: 1)
-        #expect(t.daysToSend(force: true).isEmpty)
+        #expect(t.daysToSend().isEmpty)
         #expect(rig.defaults.data(forKey: "usageLedger") == nil)
         #expect(rig.defaults.string(forKey: "usageInstallID") == nil)
         t.setSharing(false)                                  // already off: nothing changes

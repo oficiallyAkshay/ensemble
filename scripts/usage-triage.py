@@ -64,6 +64,7 @@ COUNT_NAMES = {n for n in ALLOWED_NAMES if not n.startswith("$")} - {"app_versio
 MAX_BY_NAME = {"active_minutes": 1440, "launches": 1000, "camera_width": 16384, "camera_height": 16384,
                "camera_fps": 1000, "schema_version": SCHEMA_VERSION}
 MAX_COUNT = 100000
+MAX_EVENTS_PER_DAY = 100  # the app sends at most one an hour for each day
 
 VERSION_RE = re.compile(r"^[0-9]+(\.[0-9]+){1,3}(-[A-Za-z0-9]{1,16})?$")
 MACOS_RE = re.compile(r"^[0-9]{1,3}(\.[0-9]{1,3}){0,2}$")
@@ -118,20 +119,18 @@ def discard_reason(props):
     if not isinstance(macos, str) or not MACOS_RE.match(macos):
         return "macos_version is not a plain version"
     for name in COUNT_NAMES:
-        if name not in props:
+        if name not in props or (name == "new_install" and props[name] is True):
             continue
         v = props[name]
         if not is_count(v) or v < 0 or v > MAX_BY_NAME.get(name, MAX_COUNT):
             return "a count is out of bounds"
-    for g in GESTURES:
-        if props.get("gesture_%s_succeeded" % g, 0) > props.get("gesture_%s_attempted" % g, 0):
-            return "succeeded exceeds attempted"
     return None
 
 
 def load_events(rows):
-    """rows: [properties, distinct_id, timestamp]. Returns (valid, discarded_counter, total_rows)."""
-    valid, discarded = [], collections.Counter()
+    """rows: [properties, distinct_id, timestamp]. An event holds what one day gained since the event before it, so the
+    events of one install, day and app version are added up. Returns (merged, discarded_counter, total_rows)."""
+    parts, discarded = collections.defaultdict(list), collections.Counter()
     seen = set()
     today = datetime.date.today()
     for row in rows:
@@ -157,14 +156,44 @@ def load_events(rows):
                 reason = "unreadable timestamp"
         if reason is None and day > today + datetime.timedelta(days=1):
             reason = "timestamp in the future"
-        if reason is None and (distinct_id, day) in seen:
-            reason = "second event for one install and day"
+        if reason is None and (distinct_id, str(ts), props["chk"]) in seen:
+            reason = "repeated event"
         if reason is not None:
             discarded[reason] += 1
             continue
-        seen.add((distinct_id, day))
-        valid.append({"props": props, "id": distinct_id, "day": day})
-    return valid, discarded, len(rows)
+        seen.add((distinct_id, str(ts), props["chk"]))
+        parts[(distinct_id, day, props["app_version"])].append((str(ts), props))
+    merged = []
+    for (distinct_id, day, _), stamped in parts.items():
+        events = [props for _, props in sorted(stamped, key=lambda e: e[0])]
+        props = add_up(events)
+        reason = "too many events for one install and day" if len(events) > MAX_EVENTS_PER_DAY else sum_reason(props)
+        if reason is not None:
+            discarded[reason] += len(events)
+            continue
+        merged.append({"props": props, "id": distinct_id, "day": day})
+    return merged, discarded, len(rows)
+
+
+def add_up(events):
+    """One day's properties from its events, oldest first: counts are added, anything else is the latest event's."""
+    total = {}
+    for props in events:
+        for name, v in props.items():
+            added = name in COUNT_NAMES and name not in ("schema_version", "diag_schema", "new_install") \
+                and not name.startswith("camera_")
+            total[name] = total.get(name, 0) + v if added else v
+    return total
+
+
+def sum_reason(props):
+    """What can only be judged on a day's sum: a gesture can be attempted in one event and succeed in the next."""
+    if any(props.get(name, 0) > limit for name, limit in MAX_BY_NAME.items() if not name.startswith("camera_")):
+        return "a day adds up out of bounds"
+    for g in GESTURES:
+        if props.get("gesture_%s_succeeded" % g, 0) > props.get("gesture_%s_attempted" % g, 0):
+            return "succeeded exceeds attempted"
+    return None
 
 
 # ---------------------------------------------------------------- metrics
@@ -172,7 +201,7 @@ def load_events(rows):
 class Group:
     def __init__(self):
         self.installs = set()
-        self.days = 0
+        self.install_days = set()
         self.active_minutes = 0
         self.launches = 0
         self.attempted = collections.Counter()
@@ -183,7 +212,7 @@ class Group:
     def add(self, ev):
         p = ev["props"]
         self.installs.add(ev["id"])
-        self.days += 1
+        self.install_days.add((ev["id"], ev["day"]))
         self.active_minutes += p.get("active_minutes", 0)
         self.launches += p.get("launches", 0)
         for g in GESTURES:
@@ -193,6 +222,10 @@ class Group:
             self.stops[s] += p.get("safety_stops_%s" % s, 0)
         for r in REFUSALS:
             self.refused[r] += p.get("sends_refused_%s" % r, 0)
+
+    @property
+    def days(self):
+        return len(self.install_days)
 
     @property
     def active_hours(self):
@@ -401,7 +434,7 @@ def analyse(rows, rules, days, today=None, lookback=0):
     report = {
         "days": days,
         "rows_read": total,
-        "valid_events": len(events),
+        "valid_events": total - sum(discarded.values()),
         "discarded": dict(discarded),
         "discarded_total": sum(discarded.values()),
         "installs": len(overall.installs),

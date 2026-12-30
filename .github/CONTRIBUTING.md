@@ -100,12 +100,12 @@ push once you install the push hook, and by hand with `scripts/check-test-traps.
 These are not style preferences. A pull request that breaks one will not be merged, however useful it is.
 
 1. **No network except the update feed and the usage report.** Sparkle may fetch the update feed, and only after the user
-   turns on automatic checks or presses Check for Updates. `UsageReporter.swift` sends the anonymous daily report
+   turns on automatic checks or presses Check for Updates. `UsageReporter.swift` sends the anonymous usage report
    described in [docs/telemetry.md](../docs/telemetry.md); it is the only file that may use `URLSession`. The face tracker page, its WebAssembly and
    its model ship inside the app bundle and are served through the `ensemble-asset://` scheme. Do not add a network call,
    a remote script, a font or image fetched from the web, or a dependency that talks to the network. If you think the app
    needs one, open an issue first.
-2. **Usage reporting stays small.** One anonymous summary a day with the fixed fields in `docs/telemetry.md`, on by default with a Settings switch that stops it at once. No crash upload, no remote logging, no per-event reports, no new field without the owner's approval.
+2. **Usage reporting stays small.** Anonymous summaries of counts, sent at most once an hour, with the fixed fields in `docs/telemetry.md`, on by default with a Settings switch that stops it at once. No crash upload, no remote logging, no per-event reports, no new field without the owner's approval.
 3. **Camera frames stay in memory.** Frames are analysed and discarded. They are never written to disk and never sent
    anywhere. Logs hold events and numbers, never images and never the text of a draft.
 4. **Nothing personal in the tree or in history.** No personal email addresses, machine paths, tokens, keys, names of

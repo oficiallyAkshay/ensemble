@@ -3,7 +3,7 @@ import CryptoKit
 #endif
 import Foundation
 
-/// The anonymous daily usage report: what is counted, the fixed list of property names it may carry, the checksum and
+/// The anonymous usage report: what is counted, the fixed list of property names it may carry, the checksum and
 /// the exact JSON that is sent. The list of names is public in docs/telemetry.md; this file is where it is enforced.
 public enum UsagePolicy {
     /// Whether usage sharing starts on for an install that has not chosen. The one place to change the default.
@@ -12,8 +12,10 @@ public enum UsagePolicy {
     public static let schemaVersion = 1
     /// The version of the fault event that goes with this report (FaultPolicy).
     public static let diagSchema = 1
-    /// How often the app looks for a summary to send, and how long a summary that could not be sent is kept.
-    public static let checkInterval: TimeInterval = 3600
+    /// The least time between two sends, how often the app looks whether one is due, and how long counts that could
+    /// not be sent are kept.
+    public static let sendInterval: TimeInterval = 3600
+    public static let checkInterval: TimeInterval = 300
     public static let keepDays = 7
 }
 
@@ -42,7 +44,7 @@ public enum UsageValue: Equatable, Sendable, Encodable {
     }
 }
 
-/// One local day's counts. Only counts and the camera format live here.
+/// The counts of one local day, or the part of them that one send carries. Only counts and the camera format live here.
 public struct UsageDay: Codable, Equatable, Sendable {
     /// Local calendar day, "2026-10-18".
     public var day: String
@@ -85,6 +87,62 @@ public struct UsageDay: Codable, Equatable, Sendable {
         narratedSeconds = try c.decodeIfPresent(Int.self, forKey: .narratedSeconds) ?? 0
         handsFreeSeconds = try c.decodeIfPresent(Int.self, forKey: .handsFreeSeconds) ?? 0
         sessionKeys = try c.decodeIfPresent(Set<Int>.self, forKey: .sessionKeys) ?? []
+    }
+
+    /// A day with no launch and no active time is not worth a report.
+    var isWorthReporting: Bool { launches > 0 || activeSeconds > 0 }
+
+    /// Nothing to add up. The camera format is a state, not a count, and alone is no reason to send.
+    var isEmpty: Bool {
+        launches == 0 && activeSeconds == 0 && focusMoves == 0 && narratedSeconds == 0 && handsFreeSeconds == 0
+            && gesturesAttempted.isEmpty && gesturesSucceeded.isEmpty && sendsRefused.isEmpty && safetyStops.isEmpty
+            && sendsBy.isEmpty && sessionKeys.isEmpty && !newInstall
+    }
+
+    /// What this day holds beyond `sent`. Times are cut to whole minutes first, because the report is in minutes: the
+    /// seconds left over wait for the minute to fill, so the parts add up to the day.
+    func increment(since sent: UsageDay?) -> UsageDay {
+        let old = sent ?? UsageDay(day: day)
+        func minutes(_ now: Int, _ then: Int) -> Int { max(0, now / 60 * 60 - then) }
+        func counts(_ now: [String: Int], _ then: [String: Int]) -> [String: Int] {
+            now.reduce(into: [:]) { out, entry in
+                let n = entry.value - (then[entry.key] ?? 0)
+                if n > 0 { out[entry.key] = n }
+            }
+        }
+        var part = self
+        part.launches = max(0, launches - old.launches)
+        part.activeSeconds = minutes(activeSeconds, old.activeSeconds)
+        part.gesturesAttempted = counts(gesturesAttempted, old.gesturesAttempted)
+        part.gesturesSucceeded = counts(gesturesSucceeded, old.gesturesSucceeded)
+        part.focusMoves = max(0, focusMoves - old.focusMoves)
+        part.sendsRefused = counts(sendsRefused, old.sendsRefused)
+        part.safetyStops = counts(safetyStops, old.safetyStops)
+        part.newInstall = newInstall && !old.newInstall
+        part.sendsBy = counts(sendsBy, old.sendsBy)
+        part.narratedSeconds = minutes(narratedSeconds, old.narratedSeconds)
+        part.handsFreeSeconds = minutes(handsFreeSeconds, old.handsFreeSeconds)
+        part.sessionKeys = sessionKeys.subtracting(old.sessionKeys)
+        return part
+    }
+
+    /// Adds a part that was sent to what was sent before it.
+    mutating func add(_ part: UsageDay) {
+        launches += part.launches
+        activeSeconds += part.activeSeconds
+        cameraWidth = part.cameraWidth
+        cameraHeight = part.cameraHeight
+        cameraFPS = part.cameraFPS
+        gesturesAttempted.merge(part.gesturesAttempted, uniquingKeysWith: +)
+        gesturesSucceeded.merge(part.gesturesSucceeded, uniquingKeysWith: +)
+        focusMoves += part.focusMoves
+        sendsRefused.merge(part.sendsRefused, uniquingKeysWith: +)
+        safetyStops.merge(part.safetyStops, uniquingKeysWith: +)
+        newInstall = newInstall || part.newInstall
+        sendsBy.merge(part.sendsBy, uniquingKeysWith: +)
+        narratedSeconds += part.narratedSeconds
+        handsFreeSeconds += part.handsFreeSeconds
+        sessionKeys.formUnion(part.sessionKeys)
     }
 
     mutating func apply(_ event: UsageEvent) {
@@ -164,7 +222,7 @@ public enum UsageChecksum {
 public enum UsageSummary {
     public struct Violation: Error, Equatable { public let property: String }
 
-    /// The properties for one day. Counts that are zero are left out (absent means zero); the camera format is left
+    /// The properties for one day's part. Counts that are zero are left out (absent means zero); the camera format is left
     /// out until a camera has run.
     public static func properties(for day: UsageDay, appVersion: String, macOSVersion: String) -> [String: UsageValue] {
         var p: [String: UsageValue] = [
@@ -197,7 +255,8 @@ public enum UsageSummary {
 
     /// The request body, byte for byte. The sender and "Show what would be sent" both come here, so the display cannot
     /// drift from what goes out. Throws, and so sends nothing, when a property is not on the allowlist.
-    public static func body(properties: [String: UsageValue], day: String, distinctID: String, writeKey: String) throws -> Data {
+    public static func body(properties: [String: UsageValue], day: String, sequence: Int = 0, distinctID: String,
+                            writeKey: String) throws -> Data {
         if let name = UsageAllowlist.violation(in: properties) { throw Violation(property: name) }
         struct Body: Encodable {
             let api_key: String
@@ -209,10 +268,14 @@ public enum UsageSummary {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys, .prettyPrinted, .withoutEscapingSlashes]
         return try encoder.encode(Body(api_key: writeKey, event: UsagePolicy.eventName, distinct_id: distinctID,
-                                       timestamp: timestamp(ofDay: day), properties: properties))
+                                       timestamp: timestamp(ofDay: day, sequence: sequence), properties: properties))
     }
 
-    /// Noon UTC on the day's date, so the event lands on that calendar date in any time zone.
-    static func timestamp(ofDay day: String) -> String { day + "T12:00:00Z" }
+    /// Noon UTC on the day's date, so the event lands on that calendar date in any time zone, plus one second for each
+    /// event already sent for that day, so two events of one day never share a timestamp. It does not say when in the
+    /// day anything happened.
+    static func timestamp(ofDay day: String, sequence: Int) -> String {
+        day + String(format: "T12:%02d:%02dZ", sequence / 60 % 60, sequence % 60)
+    }
 }
 #endif
