@@ -28,7 +28,22 @@ import Testing
         rig.advance(days: 1); t.count(.launch)
         rig.advance(days: 1)
         let days = t.daysToSend()
-        #expect(days.map(\.newInstall) == [true, false])
+        #expect(days.map(\.newInstall) == [true, false, false])   // the third is the day the app ran just now
+    }
+
+    /// A menu bar app left running has no launch and no camera time on the days after the first: each still reports.
+    @Test func everyDayTheAppRanIsReportedEvenWithNothingCounted() {
+        let rig = Rig(); let t = rig.tracker()
+        t.count(.launch)
+        for part in t.daysToSend() { t.markSent(part) }
+        rig.advance(days: 1)                                  // nothing counted on 10-15
+        _ = t.daysToSend()                                    // the app checks on 10-15: it ran that day
+        rig.advance(days: 1)                                  // and on 10-16, with nothing counted either
+        let days = t.daysToSend()
+        #expect(days.map(\.day) == ["2026-10-15", "2026-10-16"])
+        #expect(days.allSatisfy { $0.launches == 0 && $0.activeSeconds == 0 })
+        let p = UsageSummary.properties(for: days[0], appVersion: "1.4.2", macOSVersion: "26.0")
+        #expect(p["narrated_minutes"] == .int(0) && p["diag_schema"] == .int(1))
     }
 
     @Test func aSessionIsCountedOncePerDayWithoutKeepingItsId() {
@@ -44,7 +59,7 @@ import Testing
         t.count(.launch); t.count(.gestureAttempted(.pinch)); t.count(.gestureSucceeded(.pinch))
         rig.advance(days: 1)
         let days = t.daysToSend()
-        #expect(days.map(\.day) == ["2026-10-14"])
+        #expect(days.map(\.day) == ["2026-10-14", "2026-10-15"])   // the new day too: the app ran on it
         #expect(days.first?.launches == 1)
         #expect(days.first?.gesturesSucceeded["pinch"] == 1)
         #expect(t.todaySoFar.day == "2026-10-15")
@@ -58,14 +73,14 @@ import Testing
         rig.advance(days: 1)
         #expect(t.daysToSend().isEmpty)           // a finished day waits for the notice
         t.setDisclosed(true)
-        #expect(t.daysToSend().map(\.day) == ["2026-10-14"])
+        #expect(t.daysToSend().map(\.day) == ["2026-10-14", "2026-10-15"])
     }
 
-    @Test func aDayWithNothingInItIsNotReported() {
+    @Test func aDayWithOnlyAFocusMoveIsStillReported() {
         let rig = Rig(); let t = rig.tracker()
         t.count(.focusMoved)
         rig.advance(days: 1)
-        #expect(t.daysToSend().isEmpty)
+        #expect(t.daysToSend().map(\.day) == ["2026-10-14", "2026-10-15"])
     }
 
     @Test func aSentDayIsNotSentAgain() {
@@ -77,7 +92,7 @@ import Testing
         // Counting resumes on the new day and a later day is reported; the sent one stays gone.
         t.count(.launch)
         rig.advance(days: 1)
-        #expect(t.daysToSend().map(\.day) == ["2026-10-15"])
+        #expect(t.daysToSend().map(\.day) == ["2026-10-15", "2026-10-16"])
     }
 
     @Test func twoHourlySendsInOneDayAddUpToTheDay() {
@@ -217,12 +232,12 @@ import Testing
         let rig = Rig(); let t = rig.tracker()
         t.count(.launch)                                     // 2026-10-14
         rig.advance(days: 8)                                 // on the 22nd the 14th is 8 days old
-        #expect(t.daysToSend().isEmpty)
+        #expect(t.daysToSend().map(\.day) == ["2026-10-22"])   // only the day the app runs now
 
         let seven = Rig(); let u = seven.tracker()
         u.count(.launch)
         seven.advance(days: 7)
-        #expect(u.daysToSend().count == 1)        // exactly 7 days old is still kept
+        #expect(u.daysToSend().count == 2)        // exactly 7 days old is still kept, with today
     }
 
     @Test func offDeletesEverythingAndRecordsNothing() throws {
