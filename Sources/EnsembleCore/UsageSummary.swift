@@ -65,6 +65,9 @@ public struct UsageDay: Codable, Equatable, Sendable {
     public var handsFreeSeconds = 0
     /// `usageSessionKey`s of the sessions used today; only their number is reported.
     public var sessionKeys: Set<Int> = []
+    /// The app was running on this day, with or without a launch, camera time or dictation. A menu bar app left
+    /// running for days has no launch and no camera time on the days after the first; such a day still gets its report.
+    public var ran = false
 
     public init(day: String) { self.day = day }
 
@@ -87,16 +90,17 @@ public struct UsageDay: Codable, Equatable, Sendable {
         narratedSeconds = try c.decodeIfPresent(Int.self, forKey: .narratedSeconds) ?? 0
         handsFreeSeconds = try c.decodeIfPresent(Int.self, forKey: .handsFreeSeconds) ?? 0
         sessionKeys = try c.decodeIfPresent(Set<Int>.self, forKey: .sessionKeys) ?? []
+        ran = try c.decodeIfPresent(Bool.self, forKey: .ran) ?? false
     }
 
     /// A day with no launch and no active time is not worth a report.
-    var isWorthReporting: Bool { launches > 0 || activeSeconds > 0 }
+    var isWorthReporting: Bool { ran || launches > 0 || activeSeconds > 0 }
 
     /// Nothing to add up. The camera format is a state, not a count, and alone is no reason to send.
     var isEmpty: Bool {
         launches == 0 && activeSeconds == 0 && focusMoves == 0 && narratedSeconds == 0 && handsFreeSeconds == 0
             && gesturesAttempted.isEmpty && gesturesSucceeded.isEmpty && sendsRefused.isEmpty && safetyStops.isEmpty
-            && sendsBy.isEmpty && sessionKeys.isEmpty && !newInstall
+            && sendsBy.isEmpty && sessionKeys.isEmpty && !newInstall && !ran
     }
 
     /// What this day holds beyond `sent`. Times are cut to whole minutes first, because the report is in minutes: the
@@ -123,6 +127,7 @@ public struct UsageDay: Codable, Equatable, Sendable {
         part.narratedSeconds = minutes(narratedSeconds, old.narratedSeconds)
         part.handsFreeSeconds = minutes(handsFreeSeconds, old.handsFreeSeconds)
         part.sessionKeys = sessionKeys.subtracting(old.sessionKeys)
+        part.ran = ran && !old.ran
         return part
     }
 
@@ -143,6 +148,7 @@ public struct UsageDay: Codable, Equatable, Sendable {
         narratedSeconds += part.narratedSeconds
         handsFreeSeconds += part.handsFreeSeconds
         sessionKeys.formUnion(part.sessionKeys)
+        ran = ran || part.ran
     }
 
     mutating func apply(_ event: UsageEvent) {
@@ -222,8 +228,8 @@ public enum UsageChecksum {
 public enum UsageSummary {
     public struct Violation: Error, Equatable { public let property: String }
 
-    /// The properties for one day's part. Counts that are zero are left out (absent means zero); the camera format is left
-    /// out until a camera has run.
+    /// The properties for one day's part. Every count is present, a zero as 0; the camera format is left out until a
+    /// camera has run.
     public static func properties(for day: UsageDay, appVersion: String, macOSVersion: String) -> [String: UsageValue] {
         var p: [String: UsageValue] = [
             "app_version": .text(appVersion),
@@ -235,16 +241,22 @@ public enum UsageSummary {
             "$process_person_profile": .flag(false),
             "$geoip_disable": .flag(true),
         ]
-        func put(_ name: String, _ n: Int) { if n > 0 { p[name] = .int(n) } }
+        // Every number is always present, a zero as 0: a day without dictation still carries the whole list, so the
+        // analysis never has to tell a missing count from a zero. The camera format is a state, left out until a
+        // camera has run.
+        func put(_ name: String, _ n: Int) { p[name] = .int(n) }
+        func putState(_ name: String, _ n: Int) { if n > 0 { p[name] = .int(n) } }
         put("focus_moves", day.focusMoves)
-        put("camera_width", day.cameraWidth)
-        put("camera_height", day.cameraHeight)
-        put("camera_fps", day.cameraFPS)
-        for (g, n) in day.gesturesAttempted { put("gesture_\(g)_attempted", n) }
-        for (g, n) in day.gesturesSucceeded { put("gesture_\(g)_succeeded", n) }
-        for (r, n) in day.sendsRefused { put("sends_refused_\(r)", n) }
-        for (s, n) in day.safetyStops { put("safety_stops_\(s)", n) }
-        for (m, n) in day.sendsBy { put("sends_by_\(m)", n) }
+        putState("camera_width", day.cameraWidth)
+        putState("camera_height", day.cameraHeight)
+        putState("camera_fps", day.cameraFPS)
+        for g in UsageGesture.allCases {
+            put("gesture_\(g.rawValue)_attempted", day.gesturesAttempted[g.rawValue] ?? 0)
+            put("gesture_\(g.rawValue)_succeeded", day.gesturesSucceeded[g.rawValue] ?? 0)
+        }
+        for r in SendRefusal.allCases { put("sends_refused_\(r.rawValue)", day.sendsRefused[r.rawValue] ?? 0) }
+        for s in SafetyStop.allCases { put("safety_stops_\(s.rawValue)", day.safetyStops[s.rawValue] ?? 0) }
+        for m in SendMethod.allCases { put("sends_by_\(m.rawValue)", day.sendsBy[m.rawValue] ?? 0) }
         put("narrated_minutes", day.narratedSeconds / 60)
         put("hands_free_minutes", day.handsFreeSeconds / 60)
         put("sessions_used", day.sessionKeys.count)

@@ -23,7 +23,7 @@ import Testing
         UsageSummary.properties(for: day, appVersion: "1.4.2", macOSVersion: "26.0")
     }
 
-    @Test func summaryHasTheFixedFieldsAndNoZeroCounts() {
+    @Test func summaryHasTheFixedFieldsAndEveryCountEvenAtZero() {
         let p = Self.properties(UsageDay(day: "2026-10-18"))
         #expect(p["app_version"] == .text("1.4.2"))
         #expect(p["macos_version"] == .text("26.0"))
@@ -33,7 +33,7 @@ import Testing
         #expect(p["$process_person_profile"] == .flag(false))
         #expect(p["$geoip_disable"] == .flag(true))
         #expect(p["camera_width"] == nil)
-        #expect(p["gesture_pinch_attempted"] == nil)
+        #expect(p["gesture_pinch_attempted"] == .int(0))
         #expect(p["chk"] != nil)
     }
 
@@ -61,7 +61,25 @@ import Testing
         #expect(p["narrated_minutes"] == .int(15))
         #expect(p["sessions_used"] == .int(2))
         let empty = Self.properties(UsageDay(day: "2026-10-18"))
-        for name in ["new_install", "hands_free_minutes", "narrated_minutes", "sessions_used", "sends_by_thumbs_up"] { #expect(empty[name] == nil) }
+        #expect(empty["new_install"] == nil)
+        for name in ["hands_free_minutes", "narrated_minutes", "sessions_used", "sends_by_thumbs_up"] { #expect(empty[name] == .int(0)) }
+    }
+
+    /// A day the app ran with no dictation still carries every number on the page, as zero, and diag_schema 1.
+    @Test func aDayWithNoDictationCarriesEveryNumberOnThePage() throws {
+        var day = UsageDay(day: "2026-10-18")
+        day.ran = true
+        let p = Self.properties(day)
+        #expect(p["diag_schema"] == .int(1))
+        let state: Set<String> = ["camera_width", "camera_height", "camera_fps", "new_install"]
+        #expect(Set(p.keys) == UsageAllowlist.names.subtracting(state))
+        for (name, value) in p where !name.hasPrefix("$") && name != "chk" && name != "app_version" && name != "macos_version" {
+            #expect(value == .int(name == "schema_version" || name == "diag_schema" ? 1 : 0), "\(name)")
+        }
+        let body = try UsageSummary.body(properties: p, day: day.day, distinctID: "id", writeKey: "k")
+        let json = try #require(JSONSerialization.jsonObject(with: body) as? [String: Any])
+        let sent = try #require(json["properties"] as? [String: Any])
+        #expect(sent["diag_schema"] as? Int == 1 && sent["narrated_minutes"] as? Int == 0 && sent["sends_by_thumbs_up"] as? Int == 0)
     }
 
     @Test func aLedgerSavedBeforeTheNewCountsStillLoads() throws {

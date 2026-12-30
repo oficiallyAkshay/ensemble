@@ -26,6 +26,7 @@ public struct UsageLedger: Codable, Equatable, Sendable {
             // The very first day of a ledger is the install's first day: it carries the `new_install` flag.
             today = UsageDay(day: day)
             today?.newInstall = true
+            today?.ran = true
             return
         }
         guard current.day != day else { return }
@@ -35,6 +36,7 @@ public struct UsageLedger: Codable, Equatable, Sendable {
         } else {
             today = reported?[day]?.counts ?? UsageDay(day: day)
         }
+        today?.ran = true
     }
 
     mutating func record(_ event: UsageEvent, day: String) {
@@ -60,6 +62,8 @@ public struct UsageLedger: Codable, Equatable, Sendable {
     /// `UsagePolicy.keepDays` are dropped.
     mutating func due(on day: String) -> [UsageDay] {
         roll(to: day)
+        // Asked on a day means the app ran on it, even in a ledger saved before days carried the flag.
+        today?.ran = true
         finished.removeAll { Self.age(of: $0.day, on: day) > UsagePolicy.keepDays }
         reported = reported?.filter { Self.age(of: $0.key, on: day) <= UsagePolicy.keepDays }
         // Session keys are only needed while their day still has something to send or can still be counted into.
