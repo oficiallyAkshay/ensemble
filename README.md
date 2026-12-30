@@ -59,7 +59,7 @@ To install, download the app as a disk image from the [latest release](https://g
 
 ## Security and limits
 
-No credential: everything runs on your Mac, and Ensemble asks only for Camera and Accessibility, plus the microphone if you turn on the optional live sound bars. It makes two network connections and no other: one anonymous usage report a day, on by default and sent only after a notice in the menu bar panel (counts of gestures, refusals and safety stops, versions and the camera format, under a random id, and never video, text, names, paths or titles), and the update check. Turn the report off in Settings, General, Privacy, and read every field in [the usage report](docs/telemetry.md). The update check runs only when you turn on Update automatically or press Check for Updates, and it installs only updates signed with its own key.
+No credential: everything runs on your Mac, and Ensemble asks only for Camera and Accessibility, plus the microphone if you turn on the optional live sound bars. It makes two network connections and no other: an anonymous usage report, sent at most once an hour, on by default and only after a notice in the menu bar panel (counts of gestures, refusals and safety stops, versions and the camera format, under a random id, and never video, text, names, paths or titles), and the update check. Turn the report off in Settings, General, Privacy, and read every field in [the usage report](docs/telemetry.md). The update check runs only when you turn on Update automatically or press Check for Updates, and it installs only updates signed with its own key.
 
 - Never stores or sends a camera frame.
 - Never records your dictation or your screen; it logs events and numbers only.

@@ -1,16 +1,18 @@
 # Anonymous usage report
 
-Ensemble sends one small report per day about how the app was used, so the owner can see which gestures work, which safety checks fire, how many installs there are and how much time the app saves. It is on by default, shown once in the menu bar panel, and off with one switch.
+Ensemble sends small reports, at most once an hour, about how the app was used, so the owner can see which gestures work, which safety checks fire, how many installs there are and how much time the app saves. It is on by default, shown once in the menu bar panel, and off with one switch.
 
 ## Turn it off
 
-Settings, General, Privacy, "Share anonymous usage". Off takes effect at once: nothing more is counted or sent, and the stored counts and the install id are deleted. "Show what would be sent" there shows the exact JSON of today's report so far. "Reset install id" replaces the random id with a new one that nothing links to the old one.
+Settings, General, Privacy, "Share anonymous usage". Off takes effect at once: nothing more is counted or sent, and the stored counts and the install id are deleted. "Show what would be sent" there shows the exact JSON of today's counts not yet sent. "Reset install id" replaces the random id with a new one that nothing links to the old one.
 
 The default lives in one constant, `UsagePolicy.sharingDefault` in `Sources/EnsembleCore/UsageSummary.swift`.
 
 ## What is sent
 
-Nothing is sent until the one-time notice in the menu bar panel has been on screen at least once. One event named `daily_summary` per install per local day, sent after the day ends (and on launch or at the next hourly check if yesterday's is still unsent). It is a JSON `POST` over HTTPS to PostHog Cloud (US): `{api_key, event, distinct_id, timestamp, properties}`. `timestamp` is noon UTC on the date of the day reported.
+Nothing is sent until the one-time notice in the menu bar panel has been on screen at least once. While the app runs, at most once an hour and only when there is something new, it sends events named `daily_summary`: one for each local day that has new counts (usually one, for today). Each event holds only what that day has gained since the last successful send, so the sum of a day's events is the day's total and nothing is counted twice. Nothing is sent on quit: unsent counts stay on your Mac and go at a later launch. It is a JSON `POST` over HTTPS to PostHog Cloud (US): `{api_key, event, distinct_id, timestamp, properties}`. `timestamp` is noon UTC on the date of the day reported, plus one second for each event already sent for that day; it carries no time of day, though PostHog sees when each report arrives. A day is reported once it has a launch or active time.
+
+In the table, "that day" means that day since the previous event. Times are sent in whole minutes, and the seconds left over wait until the minute fills. The camera format and the versions are not counts: each event carries the current value.
 
 Every property is a number, a flag or a short word (letters, digits, dot, dash, underscore, at most 32). A count that is zero is left out, so a missing count means zero. The app refuses to send any property not in this list.
 
@@ -26,19 +28,19 @@ Every property is a number, a flag or a short word (letters, digits, dot, dash, 
 | `gesture_<g>_attempted`, `gesture_<g>_succeeded` | For `<g>` in `pinch` (Talk), `thumbs_up` (Send), `scroll`, `peace`, `scissors`. Attempted is the gesture being recognised; succeeded is the action happening. A headphone press or Return is not counted as the gesture |
 | `sends_refused_<r>` | Sends refused, by `<r>`: `not_in_front`, `nothing_dictated`, `typed_or_clicked`, `empty_draft`, `claude_not_ready`, `other_microphone`, `busy`, `no_face`, `camera_covered`, `screen_locked`, `stop_unconfirmed`, `turned_off`, `other`. One send can show more than one notice, so these count notices |
 | `safety_stops_<s>` | Dictations the app ended itself, by `<s>`: `dead_man`, `standing_check`, `multiple_faces` (stays at zero while the face tracker finds one face), `no_face`, `camera_covered`, `other_microphone`, `typing_or_click`, `input_device_changed`, `sleep_or_lock`, `claude_quit` (the checks are described in [safety.md](safety.md)) |
-| `new_install` | `true` only in the report of an install's first day (and again after "Reset install id" or turning sharing off and on). The count of these by week is installs by week; the count of distinct ids is unique users |
+| `new_install` | `true` only in the first report of an install's first day (and again after "Reset install id" or turning sharing off and on). The count of these by week is installs by week; the count of distinct ids is unique users |
 | `sends_by_<m>` | Sends that went through, by how they were triggered: `<m>` in `thumbs_up`, `headphone`, `return_key` |
 | `hands_free_minutes` | Minutes of dictation that the pinch started, not a headphone press |
 | `narrated_minutes` | Minutes of dictation in all, however it was started |
-| `sessions_used` | How many different Claude sessions you dictated into or sent to that day. A number only; no session name or id is kept past the count |
+| `sessions_used` | How many different Claude sessions you dictated into or sent to that day, each counted in one report only. A number only; no session name or id is kept past the count |
 | `chk` | A checksum, below |
 | `$process_person_profile` (false), `$geoip_disable` (true) | Tell PostHog not to build a person profile and not to look up a location |
 
-Never sent: your name, email, machine name, file paths, window or session titles, the text you dictate or any draft, a video frame or any image, which apps you use, your location. No individual event is sent per gesture or error; only the daily totals.
+Never sent: your name, email, machine name, file paths, window or session titles, the text you dictate or any draft, a video frame or any image, which apps you use, your location. No individual event is sent per gesture or error; only counts added up since the last send.
 
 ## The fault event
 
-Besides the daily summary, Ensemble sends one small `fault` event when something goes wrong in a way the owner must fix: a crash, a loop, a stuck run, a slowdown or a failed connection. It goes to the same address and follows the same switch: with "Share anonymous usage" off, or before the first-run notice has been shown, nothing is sent. At most one is sent for each cause class in an hour; a second one inside the hour is dropped, not kept.
+Besides the usage summary, Ensemble sends one small `fault` event when something goes wrong in a way the owner must fix: a crash, a loop, a stuck run, a slowdown or a failed connection. It goes to the same address and follows the same switch: with "Share anonymous usage" off, or before the first-run notice has been shown, nothing is sent. At most one is sent for each cause class in an hour; a second one inside the hour is dropped, not kept.
 
 A fault holds these fields and no others. The app refuses to send a fault with any other field, or with a value that is not on its list.
 
@@ -46,21 +48,21 @@ A fault holds these fields and no others. The app refuses to send a fault with a
 |---|---|
 | `cause_class` | One of `crash`, `loop`, `stuck_run`, `slowdown`, `failed_connection` |
 | `code_place` | Where in the code, as `<place>:<kind>`: two short code words with a colon between, lowercase letters, digits, dot, dash or underscore, at most 24 each. A space, a slash or a capital letter does not fit, so a message, a path or a name cannot be sent |
-| `app_version`, `macos_version` | As in the daily summary |
-| `schema_version` | 1, the version of this event (`diag_schema` in the daily summary says the same) |
-| `$process_person_profile` (false), `$geoip_disable` (true) | As in the daily summary |
+| `app_version`, `macos_version` | As in the usage summary |
+| `schema_version` | 1, the version of this event (`diag_schema` in the usage summary says the same) |
+| `$process_person_profile` (false), `$geoip_disable` (true) | As in the usage summary |
 
 Never sent in a fault: an error message, a file path, a window or session title, a name, the text you dictate, an image. It carries the same random install id as the summary, and "Reset install id" and turning sharing off end that link in the same way.
 
 ## The id, honestly
 
-`distinct_id` is a random UUID made the first time a report is sent and kept in Ensemble's preferences. It is pseudonymous, not anonymous: it lets the daily reports of one install be told apart from another's, and it identifies nobody by itself. Anyone who has your Mac could read it. Resetting it, or turning sharing off, ends that link. The request also reaches PostHog's servers over the network, so PostHog's servers see the connection's IP address while handling it; the project is set to discard client IP data, and `$geoip_disable` stops any location lookup, but that setting is the owner's and not something the app can prove from your side.
+`distinct_id` is a random UUID made the first time a report is sent and kept in Ensemble's preferences. It is pseudonymous, not anonymous: it lets the reports of one install be told apart from another's, and it identifies nobody by itself. Anyone who has your Mac could read it. Resetting it, or turning sharing off, ends that link. The request also reaches PostHog's servers over the network, so PostHog's servers see the connection's IP address while handling it; the project is set to discard client IP data, and `$geoip_disable` stops any location lookup, but that setting is the owner's and not something the app can prove from your side.
 
 ## Where it goes and how long it is kept
 
 PostHog Cloud (US), `https://us.i.posthog.com/i/v0/e/`, written by Ensemble over plain HTTPS with `URLSession`: no PostHog SDK and no other dependency. The project key is write-only and public (`usageWriteKey` in `Sources/Ensemble/App/UsageReporter.swift`). How long reports are kept is in "Retention period" below, and how to ask for deletion is in "Deletion requests". Moving to the EU cloud later means changing the host in `UsageReporter.swift` and in `scripts/check-network.sh`, and the sentence above.
 
-A send that does not get a 2xx answer is kept and tried again at the next hourly check; a summary older than 7 days is dropped. Nothing is sent while sharing is off, and `scripts/check-network.sh` allows exactly this one file to use `URLSession` and exactly this one extra address.
+A send that does not get a 2xx answer keeps its counts and they are tried again after an hour; counts for a day more than 7 days old are dropped. If the server takes an event and the answer is lost, those counts are sent a second time. Nothing is sent while sharing is off, and `scripts/check-network.sh` allows exactly this one file to use `URLSession` and exactly this one extra address.
 
 ## Retention period
 
@@ -153,7 +155,7 @@ If the key is abused, create a new project key in PostHog, change `usageWriteKey
 
 ## Reading the data
 
-The daily analysis is `scripts/usage-triage.py`. It makes one read query for the `daily_summary` events of the last N days (default 14) and treats every event as untrusted, because the write key is public: it keeps an event only when `schema_version` is 1, `chk` recomputes, `app_version` is a plain version that is not a test value, the property names are on the list above and every count is a plausible non-negative whole number (and succeeded is not above attempted). It reports how many it discarded and why. The names, the `schema_version` and the checksum salt it accepts come from `scripts/usage-names.json`, which a Swift test keeps equal to the app's own. It then works out, per app version and overall, the gesture success rates, safety stops per active hour, refused sends per Send attempt, launches per install-day and the camera, app and macOS version mix.
+The daily analysis is `scripts/usage-triage.py`. It makes one read query for the `daily_summary` events of the last N days (default 14) and treats every event as untrusted, because the write key is public: it keeps an event only when `schema_version` is 1, `chk` recomputes, `app_version` is a plain version that is not a test value, the property names are on the list above and every count is a plausible non-negative whole number. It drops an exact repeat of an event, then adds up the events of one install, day and app version, and drops a day whose sum is implausible (more than 1440 active minutes, succeeded above attempted) or that has more than 100 events. It reports how many it discarded and why. The names, the `schema_version` and the checksum salt it accepts come from `scripts/usage-names.json`, which a Swift test keeps equal to the app's own. It then works out, per app version and overall, the gesture success rates, safety stops per active hour, refused sends per Send attempt, launches per install-day and the camera, app and macOS version mix.
 
 Findings come only from the rules in `scripts/usage-thresholds.json` (id, description, metric, comparator, threshold, minimums, and a line on what to look at first). Every rule has a minimum number of installs and of events (default 5 and 30); below them the report says "not enough data" for that rule instead of firing, and it always states the sample size. The thresholds are starting values to be tuned once real data exists.
 

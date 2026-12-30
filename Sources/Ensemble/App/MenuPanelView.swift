@@ -85,7 +85,7 @@ struct MenuPanelView: View {
     /// the exact report.
     private var usageNotice: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Ensemble sends anonymous daily usage counts: gesture and safety-stop counts, the app and macOS versions and the camera format. Never video, text, names or window titles. The switch is in Settings, General.")
+            Text("Ensemble sends anonymous usage counts, at most once an hour: gesture and safety-stop counts, the app and macOS versions and the camera format. Never video, text, names or window titles. The switch is in Settings, General.")
                 .font(.caption)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {

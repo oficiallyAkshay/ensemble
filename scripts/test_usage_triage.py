@@ -93,9 +93,30 @@ class Discards(unittest.TestCase):
         self.assertIn("property not on the allowlist", self.reasons([event(extra_thing=1)]))
         self.assertIn("a count is out of bounds", self.reasons([event(launches=1.5)]))
 
-    def test_duplicate_install_day(self):
+    def test_repeated_event(self):
         _, discarded, _ = ut.load_events([event(), event()])
-        self.assertEqual(discarded["second event for one install and day"], 1)
+        self.assertEqual(discarded["repeated event"], 1)
+
+    def test_the_events_of_one_day_add_up(self):
+        # Attempted in one hour, succeeded in the next: only the day's sum is judged.
+        first = event(launches=1, active_minutes=30, gesture_pinch_attempted=1, new_install=True, camera_width=1280,
+                      diag_schema=1)
+        second = event(launches=0, active_minutes=15, gesture_pinch_succeeded=1, camera_width=640,
+                       diag_schema=1)
+        second[2] = second[2].replace("12:00:00", "12:00:01")
+        valid, discarded, _ = ut.load_events([second, first])  # the query returns the newest first
+        self.assertEqual(sum(discarded.values()), 0)
+        self.assertEqual(len(valid), 1)
+        p = valid[0]["props"]
+        self.assertEqual((p["launches"], p["active_minutes"], p["gesture_pinch_succeeded"]), (1, 45, 1))
+        self.assertEqual((p["camera_width"], p["new_install"], p["schema_version"], p["diag_schema"]), (640, True, 1, 1))
+        report = ut.analyse([first, second], rules(), 14)
+        self.assertEqual((report["install_days"], report["valid_events"]), (1, 2))
+
+    def test_a_day_that_adds_up_out_of_bounds(self):
+        second = event(active_minutes=800)
+        second[2] = second[2].replace("12:00:00", "12:00:01")
+        self.assertEqual(self.reasons([event(active_minutes=800), second])["a day adds up out of bounds"], 2)
 
     def test_properties_as_json_string(self):
         row = event()

@@ -10,7 +10,7 @@ private let usageWriteKey = "phc_BGLN5bXDwYbwdzkzci7L2tNbyWXtUfwokDRhP6TG5w2Q"
 /// scripts/check-network.sh.
 private let usageCaptureURL = URL(string: "https://us.i.posthog.com/i/v0/e/")!
 
-/// Sends the anonymous daily summary (docs/telemetry.md) by plain HTTPS, with no SDK. This is the only file allowed to
+/// Sends the anonymous usage summary (docs/telemetry.md) by plain HTTPS, with no SDK. This is the only file allowed to
 /// use URLSession (scripts/check-network.sh). The payload and the key are never logged.
 @MainActor
 final class UsageReporter {
@@ -30,12 +30,10 @@ final class UsageReporter {
 
     init(tracker: UsageTracker) { self.tracker = tracker }
 
-    /// Checks at launch, when the day rolls over, and then hourly while the app runs.
+    /// Checks at launch and then every few minutes while the app runs; the tracker holds sends to one an hour. Nothing
+    /// is sent on quit: the counts stay stored and go at a later launch.
     func start() {
         check()
-        NotificationCenter.default.addObserver(forName: .NSCalendarDayChanged, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.check(force: true) }
-        }
         let t = Timer(timeInterval: UsagePolicy.checkInterval, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.check() }
         }
@@ -43,9 +41,9 @@ final class UsageReporter {
         timer = t
     }
 
-    /// The exact request body for the current day so far, for Settings.
+    /// The exact request body for what today holds unsent, for Settings.
     func previewJSON() -> String {
-        guard let data = try? tracker.requestBody(for: tracker.todaySoFar, writeKey: usageWriteKey, preview: true) else { return "" }
+        guard let data = try? tracker.requestBody(for: tracker.unsentToday, writeKey: usageWriteKey, preview: true) else { return "" }
         return String(decoding: data, as: UTF8.self)
     }
 
@@ -56,9 +54,9 @@ final class UsageReporter {
         Task { _ = await post(body) }
     }
 
-    private func check(force: Bool = false) {
+    private func check() {
         guard Self.isConfigured, !sending else { return }
-        let days = tracker.daysToSend(force: force)
+        let days = tracker.daysToSend()
         guard !days.isEmpty else { return }
         sending = true
         Task { @MainActor in
@@ -67,7 +65,7 @@ final class UsageReporter {
             for day in days {
                 guard self.tracker.sharing, let body = try? self.tracker.requestBody(for: day, writeKey: usageWriteKey),
                       await self.post(body) else { return }
-                self.tracker.markSent(day.day)
+                self.tracker.markSent(day)
             }
         }
     }

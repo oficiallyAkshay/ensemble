@@ -101,7 +101,7 @@ private struct GeneralSettings: View {
             } header: {
                 Text("Privacy")
             } footer: {
-                Text("Once a day: counts of gestures, refusals and safety stops, the app and macOS versions and the camera format, under a random id. Never video, text, names, paths or window titles. Off stops everything and deletes the id and the counts. Every field is listed in docs/telemetry.md.")
+                Text("At most once an hour, when there is something new: counts since the last report of gestures, refusals and safety stops, the app and macOS versions and the camera format, under a random id. Never video, text, names, paths or window titles. Off stops everything and deletes the id and the counts. Every field is listed in docs/telemetry.md.")
                 + Text(UsageReporter.isConfigured ? "" : " Not configured: nothing is sent.")
             }
             Section("Tour") {
@@ -115,7 +115,7 @@ private struct GeneralSettings: View {
         .formStyle(.grouped)
         .sheet(isPresented: Binding(get: { preview != nil }, set: { if !$0 { preview = nil } })) {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Today so far, exactly as it would be sent").font(.headline)
+                Text("Today's counts not yet sent, exactly as they would be sent").font(.headline)
                 ScrollView {
                     Text(preview ?? "").font(.system(.caption, design: .monospaced)).textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading)

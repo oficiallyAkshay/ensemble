@@ -1,29 +1,40 @@
 import Foundation
 
-/// The counters for the current day and the finished days still waiting to be sent. Pure: the tracker owns the clock
-/// and the storage.
+/// The counts of each day and how much of them has been sent. A day's counts only grow; a send carries what they hold
+/// beyond what earlier sends carried, so the sum of a day's events is the day. Pure: the tracker owns the clock and the
+/// storage.
 public struct UsageLedger: Codable, Equatable, Sendable {
+    /// What has been sent of one day.
+    private struct Sent: Codable, Equatable, Sendable {
+        var counts: UsageDay
+        var events = 0
+    }
+
     public private(set) var today: UsageDay?
+    /// Days that have ended and still hold something unsent.
     public private(set) var finished: [UsageDay] = []
-    public private(set) var lastSent: String?
+    // Optional, so a ledger saved before sends were hourly still loads with everything in it unsent.
+    private var reported: [String: Sent]?
+    var lastAttempt: Date?
 
     public init() {}
 
-    /// A new day closes the one before it. A day with no launch and no active time is not worth a report.
+    /// A new day closes the one before it. A clock set back to an earlier day carries on from that day's counts, so
+    /// nothing already sent is counted again.
     mutating func roll(to day: String) {
-        guard let current = today, current.day != day else {
-            if today == nil { today = Self.firstDay(day, ledger: self) }
+        guard let current = today else {
+            // The very first day of a ledger is the install's first day: it carries the `new_install` flag.
+            today = UsageDay(day: day)
+            today?.newInstall = true
             return
         }
-        if current.launches > 0 || current.activeSeconds > 0 { finished.append(current) }
-        today = UsageDay(day: day)
-    }
-
-    /// The very first day of a ledger is the install's first day: it carries the `new_install` flag.
-    private static func firstDay(_ day: String, ledger: UsageLedger) -> UsageDay {
-        var d = UsageDay(day: day)
-        d.newInstall = ledger.finished.isEmpty && ledger.lastSent == nil
-        return d
+        guard current.day != day else { return }
+        if current.isWorthReporting, !unsent(current).isEmpty { finished.append(current) }
+        if let i = finished.firstIndex(where: { $0.day == day }) {
+            today = finished.remove(at: i)
+        } else {
+            today = reported?[day]?.counts ?? UsageDay(day: day)
+        }
     }
 
     mutating func record(_ event: UsageEvent, day: String) {
@@ -39,16 +50,39 @@ public struct UsageLedger: Codable, Equatable, Sendable {
         return (before + seconds) / 60 > before / 60
     }
 
-    /// Finished days that are still unsent and not older than `UsagePolicy.keepDays`; older ones are dropped.
+    /// The part of a day's counts that no send has carried yet.
+    func unsent(_ day: UsageDay) -> UsageDay { day.increment(since: reported?[day.day]?.counts) }
+
+    /// How many events have been sent for a day.
+    func eventsSent(for day: String) -> Int { reported?[day]?.events ?? 0 }
+
+    /// What there is to send, oldest first, one entry for each day with something new. Days older than
+    /// `UsagePolicy.keepDays` are dropped.
     mutating func due(on day: String) -> [UsageDay] {
         roll(to: day)
-        finished.removeAll { Self.age(of: $0.day, on: day) > UsagePolicy.keepDays || $0.day <= (lastSent ?? "") }
-        return finished
+        finished.removeAll { Self.age(of: $0.day, on: day) > UsagePolicy.keepDays }
+        reported = reported?.filter { Self.age(of: $0.key, on: day) <= UsagePolicy.keepDays }
+        // Session keys are only needed while their day still has something to send or can still be counted into.
+        for key in Array((reported ?? [:]).keys) where key != day && !finished.contains(where: { $0.day == key }) {
+            reported?[key]?.counts.sessionKeys = []
+        }
+        var days = finished
+        if let today, today.isWorthReporting { days.append(today) }
+        return days.map(unsent).filter { !$0.isEmpty }
     }
 
-    mutating func sent(_ day: String) {
-        finished.removeAll { $0.day == day }
-        lastSent = max(lastSent ?? day, day)
+    /// Under a new install id the events of a day are numbered from the start again, so the number links nothing.
+    mutating func restartSequence() {
+        for key in Array((reported ?? [:]).keys) { reported?[key]?.events = 0 }
+    }
+
+    /// `part`, as `due` returned it, reached the server.
+    mutating func sent(_ part: UsageDay) {
+        var entry = reported?[part.day] ?? Sent(counts: UsageDay(day: part.day))
+        entry.counts.add(part)
+        entry.events += 1
+        reported = (reported ?? [:]).merging([part.day: entry]) { _, new in new }
+        finished.removeAll { $0.day == part.day && $0.increment(since: entry.counts).isEmpty }
     }
 
     /// Whole days from `day` to `now`, both "yyyy-MM-dd".
@@ -64,7 +98,7 @@ public struct UsageLedger: Codable, Equatable, Sendable {
     }
 }
 
-/// Counts what the app does and keeps one summary per local day until it has been sent. Everything is on the main
+/// Counts what the app does and keeps each local day's counts until they have been sent. Everything is on the main
 /// actor and nothing here touches the network. While sharing is off it records nothing and stores nothing: turning it
 /// off deletes the counters and the install id.
 @MainActor
@@ -84,7 +118,9 @@ public final class UsageTracker: UsageCounting {
     private let now: () -> Date
     private var ledger = UsageLedger()
     private var lastActive: Date?
-    private var lastCheck: Date?
+    /// The parts handed to the sender and not yet confirmed. Turning sharing off empties it, so a send that was in the
+    /// air then leaves no trace in the next ledger.
+    private var handedOut: [UsageDay] = []
     private var faultLimiter = FaultLimiter()
 
     public init(defaults: UserDefaults, sharing: Bool, disclosed: Bool = true, appVersion: String, macOSVersion: String,
@@ -115,6 +151,7 @@ public final class UsageTracker: UsageCounting {
     private func erase() {
         ledger = UsageLedger()
         lastActive = nil
+        handedOut = []
         defaults.removeObject(forKey: Key.ledger)
         defaults.removeObject(forKey: Key.installID)
     }
@@ -153,23 +190,24 @@ public final class UsageTracker: UsageCounting {
 
     // MARK: Sending
 
-    /// The finished days to send now, oldest first: nothing while sharing is off or before the notice has been shown, and
-    /// nothing unless a check is due.
-    /// A check is due at the first call, then once `UsagePolicy.checkInterval` has passed; `force` is for the day
-    /// rolling over. A failed send is simply asked for again at the next due check.
-    public func daysToSend(force: Bool = false) -> [UsageDay] {
+    /// The counts to send now, oldest day first: each entry holds what its day has gained since the last send. Nothing
+    /// while sharing is off or before the notice has been shown, when there is nothing new, or within
+    /// `UsagePolicy.sendInterval` of the last attempt, which is remembered across launches. A failed send keeps its
+    /// counts and is asked for again after that interval.
+    public func daysToSend() -> [UsageDay] {
         guard sharing, disclosed else { return [] }
         let at = now()
-        if !force, let last = lastCheck, at.timeIntervalSince(last) >= 0, at.timeIntervalSince(last) < UsagePolicy.checkInterval { return [] }
-        lastCheck = at
-        let days = ledger.due(on: dayString)
+        if let last = ledger.lastAttempt, at.timeIntervalSince(last) >= 0, at.timeIntervalSince(last) < UsagePolicy.sendInterval { return [] }
+        handedOut = ledger.due(on: dayString)
+        if !handedOut.isEmpty { ledger.lastAttempt = at }
         save()
-        return days
+        return handedOut
     }
 
-    public func markSent(_ day: String) {
-        guard sharing else { return }
-        ledger.sent(day)
+    public func markSent(_ part: UsageDay) {
+        guard sharing, let i = handedOut.firstIndex(of: part) else { return }
+        handedOut.remove(at: i)
+        ledger.sent(part)
         save()
     }
 
@@ -178,6 +216,9 @@ public final class UsageTracker: UsageCounting {
         if let today = ledger.today, today.day == dayString { return today }
         return UsageDay(day: dayString)
     }
+
+    /// What the next send would carry for the current day, for "Show what would be sent".
+    public var unsentToday: UsageDay { ledger.unsent(todaySoFar) }
 
     /// The install id, made on first use. Only the sender asks for it, so an install that never sends has none.
     private func installID() -> String {
@@ -191,6 +232,8 @@ public final class UsageTracker: UsageCounting {
     public func resetInstallID() {
         guard sharing else { return }
         defaults.set(UUID().uuidString, forKey: Key.installID)
+        ledger.restartSequence()
+        save()
     }
 
     /// The request body for `day`. The sender and the preview both come here. The preview passes `preview: true`: it
@@ -199,7 +242,8 @@ public final class UsageTracker: UsageCounting {
     public func requestBody(for day: UsageDay, writeKey: String, preview: Bool = false) throws -> Data {
         let properties = UsageSummary.properties(for: day, appVersion: appVersion, macOSVersion: macOSVersion)
         let id = preview ? (defaults.string(forKey: Key.installID) ?? "assigned-at-first-send") : installID()
-        return try UsageSummary.body(properties: properties, day: day.day, distinctID: id, writeKey: writeKey)
+        return try UsageSummary.body(properties: properties, day: day.day, sequence: ledger.eventsSent(for: day.day),
+                                     distinctID: id, writeKey: writeKey)
     }
 
     /// The body of a fault report, or nil: nothing while sharing is off or before the notice has been shown, nothing

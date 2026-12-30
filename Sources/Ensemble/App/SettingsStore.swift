@@ -89,7 +89,7 @@ final class SettingsStore: ObservableObject {
     @Published var evenOutByScissors: Bool { didSet { defaults.set(evenOutByScissors, forKey: Key.evenOutByScissors) } }
     /// The session focus settles on widens to Claude's chat column when it is narrower. On by default.
     @Published var fitFocusedSession: Bool { didSet { defaults.set(fitFocusedSession, forKey: Key.fitFocusedSession) } }
-    /// Anonymous daily usage counts (docs/telemetry.md). The default is `UsagePolicy.sharingDefault`.
+    /// Anonymous usage counts (docs/telemetry.md). The default is `UsagePolicy.sharingDefault`.
     @Published var shareUsage: Bool { didSet { defaults.set(shareUsage, forKey: Key.shareUsage) } }
     /// The first-run notice about usage sharing has been on screen at least once; the first report waits for it.
     @Published var usageNoticeShown: Bool { didSet { defaults.set(usageNoticeShown, forKey: Key.usageNoticeShown) } }

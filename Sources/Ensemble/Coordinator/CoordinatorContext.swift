@@ -11,7 +11,7 @@ final class CoordinatorContext {
     let state: AppState
     let settings: SettingsStore
     let overlay: OverlayController
-    /// Counts for the anonymous daily summary: numbers and fixed words only (docs/telemetry.md).
+    /// Counts for the anonymous usage summary: numbers and fixed words only (docs/telemetry.md).
     let usage: UsageCounting
     private let bridge = ClaudeBridge()
     /// Everything the controllers ask of the session app goes through this; the Claude desktop bridge is behind it.
