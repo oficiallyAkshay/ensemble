@@ -162,6 +162,16 @@ import Testing
         #expect(try !stored().contains("987654321"))
     }
 
+    @Test func aClockSetBackToAnUnsentDayCarriesOnWithItsCounts() {
+        let rig = Rig(); let t = rig.tracker()
+        t.count(.launch)                                     // never sent
+        rig.advance(days: 1); t.count(.launch)
+        rig.advance(days: -1); t.count(.launch)
+        let parts = t.daysToSend()
+        #expect(parts.map(\.day) == ["2026-10-15", "2026-10-14"])
+        #expect(parts.map(\.launches) == [1, 2])
+    }
+
     @Test func aSendInTheAirWhenSharingGoesOffLeavesNothing() {
         let rig = Rig(); let t = rig.tracker()
         t.count(.launch)
