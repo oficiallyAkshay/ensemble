@@ -141,7 +141,7 @@ final class SettingsStore: ObservableObject {
         fitFocusedSession = bool(Key.fitFocusedSession, true)
         shareUsage = bool(Key.shareUsage, UsagePolicy.sharingDefault)
         usageNoticeDismissed = bool(Key.usageNoticeDismissed, false)
-        usageNoticeShown = UsagePolicy.noticeShown(shown: bool(Key.usageNoticeShown, false), dismissed: usageNoticeDismissed)
+        usageNoticeShown = UsagePolicy.noticeShown(shown: bool(Key.usageNoticeShown, false), dismissed: bool(Key.usageNoticeDismissed, false))
         LoginAgent.repointIfStale()
         launchAtLogin = LoginAgent.isEnabled
         calibration = store.data(forKey: Key.calibration)
