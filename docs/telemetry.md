@@ -62,6 +62,8 @@ Never sent in a fault: an error message, a file path, a window or session title,
 
 PostHog Cloud (US), `https://us.i.posthog.com/i/v0/e/`, written by Ensemble over plain HTTPS with `URLSession`: no PostHog SDK and no other dependency. The project key is write-only and public (`usageWriteKey` in `Sources/Ensemble/App/UsageReporter.swift`). How long reports are kept is in "Retention period" below, and how to ask for deletion is in "Deletion requests". Moving to the EU cloud later means changing the host in `UsageReporter.swift` and in `scripts/check-network.sh`, and the sentence above.
 
+When a report is not sent, the app adds one to a local count for the reason: `refused_property`, `no_notice`, `sharing_off`, `no_answer` or `http_<status>`. "Show what would be sent" lists these counts under the JSON. They stay on your Mac, nothing about them is sent, and turning sharing off clears them. A notice that was dismissed counts as shown.
+
 A send that does not get a 2xx answer keeps its counts and they are tried again after an hour; counts for a day more than 7 days old are dropped. If the server takes an event and the answer is lost, those counts are sent a second time. Nothing is sent while sharing is off, and `scripts/check-network.sh` allows exactly this one file to use `URLSession` and exactly this one extra address.
 
 ## Retention period

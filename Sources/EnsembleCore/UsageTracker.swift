@@ -102,6 +102,36 @@ public struct UsageLedger: Codable, Equatable, Sendable {
     }
 }
 
+/// Why a summary was not sent. Only the reason is kept, as a local count; nothing about it is ever sent.
+public enum UsageDrop: Equatable, Sendable {
+    /// A property was not on the allowlist, so the body was never built.
+    case refusedProperty
+    /// The first-run notice has not been shown.
+    case noNotice
+    case sharingOff
+    /// The server answered with something other than 2xx.
+    case http(Int)
+    /// No answer at all (offline, timeout, refused connection).
+    case noAnswer
+
+    public var key: String {
+        switch self {
+        case .refusedProperty: return "refused_property"
+        case .noNotice: return "no_notice"
+        case .sharingOff: return "sharing_off"
+        case .http(let status): return "http_\(status)"
+        case .noAnswer: return "no_answer"
+        }
+    }
+}
+
+extension UsagePolicy {
+    /// The notice counts as shown when the panel has shown it, or when the person already dismissed it: a version
+    /// before the shown flag existed let them dismiss it without ever setting the flag, and such an install would
+    /// otherwise never send.
+    public static func noticeShown(shown: Bool, dismissed: Bool) -> Bool { shown || dismissed }
+}
+
 /// Counts what the app does and keeps each local day's counts until they have been sent. Everything is on the main
 /// actor and nothing here touches the network. While sharing is off it records nothing and stores nothing: turning it
 /// off deletes the counters and the install id.
@@ -110,6 +140,7 @@ public final class UsageTracker: UsageCounting {
     private enum Key {
         static let ledger = "usageLedger"
         static let installID = "usageInstallID"
+        static let drops = "usageDrops"
     }
 
     public private(set) var sharing: Bool
@@ -126,6 +157,8 @@ public final class UsageTracker: UsageCounting {
     /// air then leaves no trace in the next ledger.
     private var handedOut: [UsageDay] = []
     private var faultLimiter = FaultLimiter()
+    /// How often a send was dropped, by reason (`UsageDrop.key`). Counts only, kept on this Mac, never sent.
+    public private(set) var drops: [String: Int]
 
     public init(defaults: UserDefaults, sharing: Bool, disclosed: Bool = true, appVersion: String, macOSVersion: String,
                 calendar: Calendar = .current, now: @escaping () -> Date = Date.init) {
@@ -136,6 +169,7 @@ public final class UsageTracker: UsageCounting {
         self.macOSVersion = macOSVersion
         self.calendar = calendar
         self.now = now
+        drops = defaults.dictionary(forKey: Key.drops) as? [String: Int] ?? [:]
         if sharing, let data = defaults.data(forKey: Key.ledger), let saved = try? JSONDecoder().decode(UsageLedger.self, from: data) {
             ledger = saved
         } else if !sharing {
@@ -150,12 +184,20 @@ public final class UsageTracker: UsageCounting {
         if !on { erase() }
     }
 
+    /// Notes that a send was dropped, for "Show what would be sent".
+    public func recordDrop(_ reason: UsageDrop) {
+        drops[reason.key, default: 0] += 1
+        defaults.set(drops, forKey: Key.drops)
+    }
+
     public func setDisclosed(_ shown: Bool) { disclosed = shown }
 
     private func erase() {
         ledger = UsageLedger()
         lastActive = nil
         handedOut = []
+        drops = [:]
+        defaults.removeObject(forKey: Key.drops)
         defaults.removeObject(forKey: Key.ledger)
         defaults.removeObject(forKey: Key.installID)
     }
@@ -199,7 +241,8 @@ public final class UsageTracker: UsageCounting {
     /// `UsagePolicy.sendInterval` of the last attempt, which is remembered across launches. A failed send keeps its
     /// counts and is asked for again after that interval.
     public func daysToSend() -> [UsageDay] {
-        guard sharing, disclosed else { return [] }
+        guard sharing else { recordDrop(.sharingOff); return [] }
+        guard disclosed else { recordDrop(.noNotice); return [] }
         let at = now()
         if let last = ledger.lastAttempt, at.timeIntervalSince(last) >= 0, at.timeIntervalSince(last) < UsagePolicy.sendInterval { return [] }
         handedOut = ledger.due(on: dayString)
@@ -248,6 +291,15 @@ public final class UsageTracker: UsageCounting {
         let id = preview ? (defaults.string(forKey: Key.installID) ?? "assigned-at-first-send") : installID()
         return try UsageSummary.body(properties: properties, day: day.day, sequence: ledger.eventsSent(for: day.day),
                                      distinctID: id, writeKey: writeKey)
+    }
+
+    /// `requestBody` for the sender: a refused property is counted as a drop instead of vanishing.
+    public func sendableBody(for day: UsageDay, writeKey: String) -> Data? {
+        guard sharing else { recordDrop(.sharingOff); return nil }
+        do { return try requestBody(for: day, writeKey: writeKey) } catch {
+            recordDrop(.refusedProperty)
+            return nil
+        }
     }
 
     /// The body of a fault report, or nil: nothing while sharing is off or before the notice has been shown, nothing

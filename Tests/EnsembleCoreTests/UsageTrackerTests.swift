@@ -377,3 +377,78 @@ import Testing
         for (notice, reason) in notices { #expect(SendRefusal.classify(notice) == reason, "\(notice)") }
     }
 }
+
+#if canImport(CryptoKit)
+/// The released app's path from the shipped defaults to a body PostHog takes (docs/telemetry.md).
+@MainActor @Suite struct ShippedUsageReportTests {
+    private func documentedNames() throws -> Set<String> {
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("docs/telemetry.md")
+        let text = try String(contentsOf: file, encoding: .utf8)
+        let values: [String: [String]] = [
+            "<g>": UsageGesture.allCases.map(\.rawValue), "<r>": SendRefusal.allCases.map(\.rawValue),
+            "<s>": SafetyStop.allCases.map(\.rawValue), "<m>": SendMethod.allCases.map(\.rawValue),
+        ]
+        var listed: Set<String> = []
+        for row in text.split(separator: "\n") where row.hasPrefix("| `") {
+            let first = row.split(separator: "|", omittingEmptySubsequences: true)[0]
+            for token in first.split(separator: "`").enumerated().filter({ $0.offset % 2 == 1 }).map(\.element) {
+                let name = String(token).split(separator: " ")[0].replacingOccurrences(of: ",", with: "")
+                if let marker = values.keys.first(where: { name.contains($0) }) {
+                    for v in values[marker]! { listed.insert(name.replacingOccurrences(of: marker, with: v)) }
+                } else { listed.insert(name) }
+            }
+        }
+        return listed
+    }
+
+    @Test func aDayTheAppRanBuildsAcceptedBodyFromShippedDefaults() throws {
+        let rig = UsageTrackerTests.Rig()
+        // Sharing from the shipped default; the notice was shown once, as the menu panel does.
+        let t = UsageTracker(defaults: rig.defaults, sharing: UsagePolicy.sharingDefault, disclosed: false, appVersion: "0.2.69",
+                             macOSVersion: "15.2", calendar: rig.calendar, now: { rig.date })
+        t.setDisclosed(UsagePolicy.noticeShown(shown: true, dismissed: false))
+        t.count(.launch)
+        let days = t.daysToSend()
+        #expect(days.map(\.day) == ["2026-10-14"])
+        let body = try t.requestBody(for: try #require(days.first), writeKey: "test-key")
+        let json = try #require(JSONSerialization.jsonObject(with: body) as? [String: Any])
+        let properties = try #require(json["properties"] as? [String: Any])
+        #expect(properties["diag_schema"] as? Int == 1)
+        let documented = try documentedNames()
+        #expect(Set(properties.keys).subtracting(documented).isEmpty, "not in docs/telemetry.md: \(Set(properties.keys).subtracting(documented).sorted())")
+    }
+
+    @Test func anInstallThatDismissedTheNoticeBeforeTheShownFlagStillSends() {
+        #expect(UsagePolicy.noticeShown(shown: false, dismissed: true))
+        #expect(!UsagePolicy.noticeShown(shown: false, dismissed: false))
+    }
+
+    @Test func aDroppedSendLeavesACountOfItsReason() {
+        let rig = UsageTrackerTests.Rig()
+        let t = UsageTracker(defaults: rig.defaults, sharing: true, disclosed: false, appVersion: "0.2.69", macOSVersion: "15.2",
+                             calendar: rig.calendar, now: { rig.date })
+        t.count(.launch)
+        #expect(t.daysToSend().isEmpty)
+        #expect(t.drops["no_notice"] == 1)
+        t.recordDrop(.http(503)); t.recordDrop(.http(503)); t.recordDrop(.refusedProperty)
+        #expect(t.drops["http_503"] == 2 && t.drops["refused_property"] == 1)
+        t.setSharing(false)
+        #expect(t.daysToSend().isEmpty)
+        #expect(t.drops == ["sharing_off": 1])
+    }
+
+    @Test func theSenderBodyCountsARefusedPropertyAndSharingOff() throws {
+        let rig = UsageTrackerTests.Rig()
+        let good = UsageTracker(defaults: rig.defaults, sharing: true, appVersion: "0.2.69", macOSVersion: "15.2", calendar: rig.calendar, now: { rig.date })
+        good.count(.launch)
+        let day = try #require(good.daysToSend().first)
+        #expect(good.sendableBody(for: day, writeKey: "k") != nil && good.drops.isEmpty)
+        let bad = UsageTracker(defaults: UserDefaults(suiteName: "usage-test-" + UUID().uuidString)!, sharing: true,
+                               appVersion: "not a word!", macOSVersion: "15.2", calendar: rig.calendar, now: { rig.date })
+        #expect(bad.sendableBody(for: day, writeKey: "k") == nil && bad.drops["refused_property"] == 1)
+        bad.setSharing(false)
+        #expect(bad.sendableBody(for: day, writeKey: "k") == nil && bad.drops["sharing_off"] == 1)
+    }
+}
+#endif
