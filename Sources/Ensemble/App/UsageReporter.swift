@@ -43,8 +43,18 @@ final class UsageReporter {
 
     /// The exact request body for what today holds unsent, for Settings.
     func previewJSON() -> String {
-        guard let data = try? tracker.requestBody(for: tracker.unsentToday, writeKey: usageWriteKey, preview: true) else { return "" }
-        return String(decoding: data, as: UTF8.self)
+        var text = ""
+        if let data = try? tracker.requestBody(for: tracker.unsentToday, writeKey: usageWriteKey, preview: true) {
+            text = String(decoding: data, as: UTF8.self)
+        } else {
+            text = "Today's report was refused: a property is not on the list."
+        }
+        // Counts of reasons only; they are kept on this Mac and never sent.
+        if !tracker.drops.isEmpty {
+            text += "\n\nNot sent, by reason (a count kept on this Mac, never sent):\n"
+            text += tracker.drops.sorted { $0.key < $1.key }.map { "  \($0.key): \($0.value)" }.joined(separator: "\n")
+        }
+        return text
     }
 
     /// Sends one fault report (docs/telemetry.md). The tracker refuses it while sharing is off, for a bad place and
@@ -63,19 +73,23 @@ final class UsageReporter {
             defer { self.sending = false }
             // Oldest first; the first failure stops the run and the rest wait for the next check.
             for day in days {
-                guard self.tracker.sharing, let body = try? self.tracker.requestBody(for: day, writeKey: usageWriteKey),
-                      await self.post(body) else { return }
+                guard let body = self.tracker.sendableBody(for: day, writeKey: usageWriteKey) else { return }
+                if let failure = await self.post(body) {
+                    self.tracker.recordDrop(failure)
+                    return
+                }
                 self.tracker.markSent(day)
             }
         }
     }
 
-    private func post(_ body: Data) async -> Bool {
+    /// Nil when the server took it; otherwise why not.
+    private func post(_ body: Data) async -> UsageDrop? {
         var request = URLRequest(url: usageCaptureURL)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = body
-        guard let (_, response) = try? await session.data(for: request), let http = response as? HTTPURLResponse else { return false }
-        return (200..<300).contains(http.statusCode)
+        guard let (_, response) = try? await session.data(for: request), let http = response as? HTTPURLResponse else { return .noAnswer }
+        return (200..<300).contains(http.statusCode) ? nil : .http(http.statusCode)
     }
 }
