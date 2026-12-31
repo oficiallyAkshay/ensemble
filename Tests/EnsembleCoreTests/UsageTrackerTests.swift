@@ -437,5 +437,18 @@ import Testing
         #expect(t.daysToSend().isEmpty)
         #expect(t.drops == ["sharing_off": 1])
     }
+
+    @Test func theSenderBodyCountsARefusedPropertyAndSharingOff() throws {
+        let rig = UsageTrackerTests.Rig()
+        let good = UsageTracker(defaults: rig.defaults, sharing: true, appVersion: "0.2.69", macOSVersion: "15.2", calendar: rig.calendar, now: { rig.date })
+        good.count(.launch)
+        let day = try #require(good.daysToSend().first)
+        #expect(good.sendableBody(for: day, writeKey: "k") != nil && good.drops.isEmpty)
+        let bad = UsageTracker(defaults: UserDefaults(suiteName: "usage-test-" + UUID().uuidString)!, sharing: true,
+                               appVersion: "not a word!", macOSVersion: "15.2", calendar: rig.calendar, now: { rig.date })
+        #expect(bad.sendableBody(for: day, writeKey: "k") == nil && bad.drops["refused_property"] == 1)
+        bad.setSharing(false)
+        #expect(bad.sendableBody(for: day, writeKey: "k") == nil && bad.drops["sharing_off"] == 1)
+    }
 }
 #endif
