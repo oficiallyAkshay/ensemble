@@ -3,6 +3,28 @@
     <channel>
         <title>Ensemble</title>
         <item>
+            <title>0.2.70</title>
+            <pubDate>Fri, 01 Jan 2027 00:13:08 +0000</pubDate>
+            <sparkle:phasedRolloutInterval>86400</sparkle:phasedRolloutInterval>
+            <sparkle:version>689</sparkle:version>
+            <sparkle:shortVersionString>0.2.70</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.2</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description sparkle:format="markdown"><![CDATA[Changes since v0.2.69:
+
+- Daily usage reports now also reach installs that dismissed the first-run notice before it was tracked, and Show what would be sent lists why any report was not sent.
+- Move the Spillproof step to v0.3.20
+]]></description>
+            <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.70/Ensemble-0.2.70.dmg" length="6301478" type="application/octet-stream" sparkle:edSignature="LhMBo/s0rF0KF/Z3gX4USq7dJOPOyogL67tk+xh5cWf4uV7X7EYh9R/ASrWHrlI9OX+VbAKbTwdsRqjPBgmyAA=="/>
+            <sparkle:deltas>
+                <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.70/Ensemble689-687.delta" sparkle:deltaFrom="687" length="155794" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="468432" sparkle:deltaFromSparkleLocales="Base" sparkle:edSignature="qDXZNC0K4P7IoHOvBepO9LZ6bMpxe0GlYcaa3WnnERajfPZdKnYCvlTpkMq8BeIdfCVIRwI8uOE1SRQOMYjhCw=="/>
+            </sparkle:deltas>
+            <whatsNew>sparkles | Send the usage report from every | Send the usage report from every install, and count dropped sends
+wand.and.stars | Move the Spillproof step to v0.3.20 | Move the Spillproof step to v0.3.20
+checkmark.circle | Fixes and polish | Smaller fixes and behind-the-scenes improvements.
+</whatsNew>
+        </item>
+        <item>
             <title>0.2.69</title>
             <pubDate>Wed, 30 Dec 2026 11:10:13 +0000</pubDate>
             <sparkle:phasedRolloutInterval>86400</sparkle:phasedRolloutInterval>
@@ -10,13 +32,7 @@
             <sparkle:shortVersionString>0.2.69</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.2</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Changes since v0.2.68:
-
-- The anonymous daily usage report is sent again for every day Ensemble ran, including days with no dictation, and always lists every number, zero included.
-- Move the Spillproof step to v0.3.18
-- Move the Spillproof step to v0.3.16
-]]></description>
-            <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.69/Ensemble-0.2.69.dmg" length="6298770" type="application/octet-stream" sparkle:edSignature="KbMwP0x/c8T2PEB8zGx3JsA96ZfdxQafBVWSv46aeGxO2s78wpiNqF3rxXIEAVfNWMhCcNyZrf28Cqn9fzk+AQ=="/>
+            <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.70/Ensemble-0.2.69.dmg" length="6298770" type="application/octet-stream" sparkle:edSignature="KbMwP0x/c8T2PEB8zGx3JsA96ZfdxQafBVWSv46aeGxO2s78wpiNqF3rxXIEAVfNWMhCcNyZrf28Cqn9fzk+AQ=="/>
             <sparkle:deltas>
                 <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.69/Ensemble687-684.delta" sparkle:deltaFrom="684" length="112106" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="468432" sparkle:deltaFromSparkleLocales="Base" sparkle:edSignature="lAAEjyUqCX6ks67adMqweF1iZLSpMJGxkoZ27oJQfISelKwEB7vB6sR0shu9jqJ095DE4A9oScIdjMyrYLxGCA=="/>
             </sparkle:deltas>
@@ -42,23 +58,6 @@ wand.and.stars | Move the Spillproof step to v0.3.13 | Move the Spillproof step 
 hand.raised | Move the Spillproof step to v0.3.10 | Move the Spillproof step to v0.3.10
 gearshape | Move the Spillproof step to v0.3.9 | Move the Spillproof step to v0.3.9
 bolt | Move the Spillproof step to v0.3.6 | Move the Spillproof step to v0.3.6
-</whatsNew>
-        </item>
-        <item>
-            <title>0.2.67</title>
-            <pubDate>Mon, 28 Dec 2026 02:20:14 +0000</pubDate>
-            <sparkle:phasedRolloutInterval>86400</sparkle:phasedRolloutInterval>
-            <sparkle:version>669</sparkle:version>
-            <sparkle:shortVersionString>0.2.67</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.2</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.68/Ensemble-0.2.67.dmg" length="6286294" type="application/octet-stream" sparkle:edSignature="UQUAt9lPtAX/X7xgVKM+LYYEkDaq5rkJDwHmxA3C0zMH1zO1uPTHZbkPq52/yS9gXqvNxfVOtG2J3kaLzdUbAg=="/>
-            <sparkle:deltas>
-                <enclosure url="https://github.com/oficiallyAkshay/ensemble/releases/download/v0.2.67/Ensemble669-668.delta" sparkle:deltaFrom="668" length="157074" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="468432" sparkle:deltaFromSparkleLocales="Base" sparkle:edSignature="vmhMnnV8ZUmRW9ErMNI7+otL4pEupc9M7jV1Pc8R1A2DENuOBRX3MwXjtKwDOZQSRcvLHM0+O4Fss96BnHHnBg=="/>
-            </sparkle:deltas>
-            <whatsNew>sparkles | Send a fault report with cause | Send a fault report with cause class and code place
-checkmark.circle | Fixes and polish | Smaller fixes and behind-the-scenes improvements.
-checkmark.circle | Fixes and polish | Smaller fixes and behind-the-scenes improvements.
 </whatsNew>
         </item>
     </channel>
